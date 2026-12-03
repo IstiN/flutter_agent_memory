@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased (0.2.4 work-in-progress, GOAL flutter_agent_harness#2607)
+
+- **Git file layer (`MemoryFileMirror`).** The store projects into a plain
+  directory as content-addressed per-note files
+  (`note/<id>_<fingerprint8>.md`, tombstones under `deleted/`); an edit is
+  a rename, and every pass converges the tree to exactly one live file per
+  id with the winner's fingerprint (AC12). Boot import (`importFrom`)
+  rebuilds the store from a fresh checkout (AC8); tombstone facts come
+  exclusively from per-note files — `MEMORY.md` and `DELETIONS.md` are
+  derived artifacts, regenerated wholesale and no longer committed.
+- **History recovery (`MemoryHistoryRecovery` + `agent_memory memory
+  recover`).** Recovers legacy notes from git history (`memory/note`,
+  `memory/deleted`) with original content and dates (AC9): tombstoned
+  notes are skipped and their tombstones are applied to the store,
+  duplicates by id/fingerprint are skipped, and every decision lands in
+  the report (restored vs skipped with reasons). `--dry-run` and `--json`
+  supported.
+- **`MemoryTombstoneStore`.** Tombstone-record + ledger machinery
+  extracted from `MemoryDeletionService`; new APIs: `allDeletions()`,
+  `applyExternalTombstone()`, `purgeTombstones()` (maintenance GC),
+  `unprocessedDeletions()`/`markDeletionsProcessed()` set-difference
+  consolidation progress.
+- crap4dart updated to 0.32.0: the new mirror/tombstone/recovery code is
+  gate-clean; pre-existing structural debt tracked in issue #4.
+
 ## 0.2.3
 
 - **Per-record `deleted/` deletion record — concurrent agents can never

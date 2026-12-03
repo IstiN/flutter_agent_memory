@@ -16,6 +16,7 @@ export 'kb_structure_manager.dart';
 export 'memory/memory_revision_service.dart';
 export 'memory_deletion_service.dart';
 export 'memory_file_mirror.dart';
+export 'memory_history_recovery.dart';
 export 'memory_repo.dart';
 export 'memory_tombstone_store.dart';
 export 'source_config_manager.dart';

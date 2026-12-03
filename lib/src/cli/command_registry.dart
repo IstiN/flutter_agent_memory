@@ -130,6 +130,12 @@ final List<CliCommand> agentMemoryCommands = [
         buildParser: _memoryInitGitCommandParser,
       ),
       CliCommand(
+        name: 'recover',
+        description:
+            'Recover legacy memory notes from git history into the store (original dates preserved; tombstones and duplicates skipped; per-note report).',
+        buildParser: _memoryRecoverCommandParser,
+      ),
+      CliCommand(
         name: 'gc',
         description:
             'Physically purge tombstoned entity files (run during maintenance only, when no concurrent agent writes memory).',
@@ -505,6 +511,20 @@ ArgParser _memoryInitGitCommandParser() => ArgParser()
     defaultsTo: 'kb',
     help: 'Knowledge-base directory',
   );
+
+ArgParser _memoryRecoverCommandParser() => ArgParser()
+  ..addOption(
+    'output',
+    abbr: 'o',
+    defaultsTo: 'kb',
+    help: 'Knowledge-base directory',
+  )
+  ..addOption(
+    'repo',
+    help: 'Git repository to scan (defaults to the store parent directory)',
+  )
+  ..addFlag('dry-run', defaultsTo: false, help: 'Report without writing')
+  ..addFlag('json', defaultsTo: false, help: 'JSON report');
 
 ArgParser _memoryGcCommandParser() => ArgParser()
   ..addOption(
