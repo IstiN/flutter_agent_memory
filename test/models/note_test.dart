@@ -43,10 +43,9 @@ void main() {
     });
 
     test('includes validity dates when non-empty', () {
-      final json = base.copyWith(
-        validFrom: '2024-01-01',
-        validUntil: '2024-12-31',
-      ).toJson();
+      final json = base
+          .copyWith(validFrom: '2024-01-01', validUntil: '2024-12-31')
+          .toJson();
       expect(json['validFrom'], '2024-01-01');
       expect(json['validUntil'], '2024-12-31');
     });
@@ -60,23 +59,22 @@ void main() {
     });
 
     test('includes relations when non-empty', () {
-      final json = base.copyWith(
-        relations: const [
-          Relation(
-            source: 'n_1',
-            target: 'n_2',
-            type: RelationType.supports,
-          ),
-        ],
-      ).toJson();
+      final json = base
+          .copyWith(
+            relations: const [
+              Relation(
+                source: 'n_1',
+                target: 'n_2',
+                type: RelationType.supports,
+              ),
+            ],
+          )
+          .toJson();
       expect(json['relations'], ['supports|n_2']);
     });
 
     test('toString includes id, level, memoryType and author', () {
-      final note = base.copyWith(
-        memoryType: 'fact',
-        level: 2,
-      );
+      final note = base.copyWith(memoryType: 'fact', level: 2);
       expect(note.toString(), 'Note(n_1 L2 fact by A)');
     });
   });

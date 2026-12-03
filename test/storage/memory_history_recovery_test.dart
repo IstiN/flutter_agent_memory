@@ -5,6 +5,9 @@ import 'package:test/test.dart';
 
 import '../fake_llm_provider.dart';
 
+/// The fixture note ids: (revised, plain, tombstoned).
+typedef FixtureNotes = (String, String, String);
+
 /// GOAL #2607 item 0.5 (AC9): recovery of legacy memory notes from git
 /// history — original content (and dates) preserved, tombstones win,
 /// duplicates skipped, every decision in the report (zero silent losses).
@@ -50,7 +53,8 @@ void main() {
   /// - n_0002: plain;
   /// - n_0003: tombstoned via a legacy `memory/deleted/<id>_<fp8>.md` file.
   /// Returns the deterministic note ids.
-  Future<(String, String, String)> buildFixture() async {
+  /// Fixture note ids: (revised, plain, tombstoned).
+  Future<FixtureNotes> buildFixture() async {
     await git(['init', '-q']);
     await git(['symbolic-ref', 'HEAD', 'refs/heads/main']);
 

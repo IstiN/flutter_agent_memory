@@ -5,11 +5,7 @@ import 'package:test/test.dart';
 import '../fake_llm_provider.dart';
 
 void main() {
-  final context = KBContext(
-    maxQuestionId: 0,
-    maxAnswerId: 0,
-    maxNoteId: 0,
-  );
+  final context = KBContext(maxQuestionId: 0, maxAnswerId: 0, maxNoteId: 0);
 
   test('decodes line-oriented response', () async {
     final provider = FakeLlmProvider({

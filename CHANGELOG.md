@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.2.4 work-in-progress, GOAL flutter_agent_harness#2607)
+## 0.2.4
 
 - **Git file layer (`MemoryFileMirror`).** The store projects into a plain
   directory as content-addressed per-note files
@@ -22,8 +22,33 @@
   `applyExternalTombstone()`, `purgeTombstones()` (maintenance GC),
   `unprocessedDeletions()`/`markDeletionsProcessed()` set-difference
   consolidation progress.
-- crap4dart updated to 0.32.0: the new mirror/tombstone/recovery code is
-  gate-clean; pre-existing structural debt tracked in issue #4.
+- **Lamport clock (`MemoryClock`, items 1-2).** Every store write stamps
+  `rev: N` into the record's frontmatter and ticks the local counter
+  (`MEMORY.clock`, gitignored); merges observe remote revisions — ordering
+  is logical, never wall-clock (E7).
+- **Reconcile core (`MemoryReconcile`, pure functions).** Deterministic
+  merge over snapshots: a stale add (rev <= tombstone deletedRev) never
+  resurrects a deleted note (AC3); higher rev wins; equal-rev divergence
+  resolves deterministically by fingerprint and is reported as a resolved
+  conflict; tombstone sets merge by union keeping the max deletedRev.
+- **Sync seam (`MemoryOpJournal` + `MemorySyncEngine` + `HostedMemoryBackend`,
+  item 3).** Write-through offline queue (`queue/ops.jsonl`, gitignored):
+  every store write/delete appends an op right after the store write (E1);
+  a failed drain keeps the queue — never a silent drop (E4/E5); the
+  backend dedups at-least-once pushes; sync = pull → reconcile → apply →
+  push, with the tombstone convergence to deleted.
+- **Secret redaction (AC6).** `KBSecretRedactionAgent` extended:
+  fine-grained GitHub tokens (`github_pat_`), `sk-ant-`/`sk-proj-` keys,
+  Slack `xox*`, Google `AIza*`; byte-scan regression test proves the store
+  files never contain the secret bytes.
+- **Revisit + GC (`MemoryRevisitPass`, item 5).** Explicit-criteria
+  maintenance pass: expired `validUntil`, rot-tagged stale records,
+  exact duplicates — report-only by default, `apply: true` tombstones via
+  the ordinary (recoverable) deletion flow; full removal report with
+  reasons (AC5); no age-based expiry without an explicit rot marker
+  (owner decision).
+- crap4dart updated to 0.32.0: all new code is gate-clean; pre-existing
+  structural debt tracked in issue #4.
 
 ## 0.2.3
 

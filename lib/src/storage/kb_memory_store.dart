@@ -36,7 +36,9 @@ import 'memory/memory_dedup_service.dart';
 import 'memory/memory_level_service.dart';
 import 'memory/memory_provenance_service.dart';
 import 'memory/memory_revision_service.dart';
+import 'memory_clock.dart';
 import 'memory_deletion_service.dart';
+import 'memory_sync.dart';
 import '../overview/memory_overview.dart';
 
 part 'kb_memory_store_helpers.dart';
@@ -72,6 +74,8 @@ class KBMemoryStore {
   late final MemoryLevelService _levels;
   late final MemoryConsolidationWriter _consolidationWriter;
   late final MemoryDeletionService _deletions;
+  late final MemoryClock _clock;
+  late final MemoryOpJournal _journal;
   late final KBMemoryEnrichment _enrichment;
 
   KBMemoryStore(
@@ -90,6 +94,8 @@ class KBMemoryStore {
       parser: _parser,
       revision: _revision,
     );
+    _clock = MemoryClock(storage);
+    _journal = MemoryOpJournal(storage);
     _consolidationWriter = MemoryConsolidationWriter(storage, _revision);
     _enrichment = KBMemoryEnrichment(provider);
     _levels = MemoryLevelService(
@@ -279,6 +285,13 @@ class KBMemoryStore {
   /// it no longer references the deleted node.
   Future<bool> deleteRecord(String id, {bool rebuildGraph = true}) async {
     final result = await _deletions.deleteById(id, rebuildGraph: rebuildGraph);
+    if (result.deleted) {
+      await _journal.appendStoreWrite(
+        op: 'delete',
+        type: typeFromId(id) ?? 'note',
+        id: id,
+      );
+    }
     return result.deleted;
   }
 
@@ -299,6 +312,9 @@ class KBMemoryStore {
       rebuildGraph: rebuildGraph,
     );
   }
+
+  /// The store's logical clock (Lamport): every write stamps `rev: N`.
+  MemoryClock get clock => _clock;
 
   /// True when [id] was deleted through [deleteRecord]/[deleteRecordByText].
   Future<bool> isDeleted(String id) => _deletions.isDeleted(id);
@@ -449,16 +465,7 @@ class KBMemoryStore {
     return _toRecord(note: next);
   }
 
-  Future<
-    ({
-      String text,
-      List<String> tags,
-      List<String> topics,
-      String area,
-      double importance,
-    })
-  >
-  _updateEntity(
+  Future<_MergedUpdate> _updateEntity(
     String originalText,
     String area,
     List<String> topics,
@@ -599,8 +606,7 @@ class KBMemoryStore {
     return records;
   }
 
-  Future<({String id, String text, String now, EnrichedMemory enriched})>
-  _prepareAdd(
+  Future<_PreparedAdd> _prepareAdd(
     String text, {
     String? area,
     List<String>? topics,
@@ -676,25 +682,29 @@ class KBMemoryStore {
     throw ArgumentError('At least one entity must be provided');
   }
 
-  Future<void> _writeQuestion(Question q) async {
-    await storage.writeEntity(
-      'question',
-      q.id,
-      _renderer.renderQuestion(q, source),
+  /// Persists an entity and write-through-enqueues the sync op (E1): the
+  /// journal append happens immediately after the store write, so a crash
+  /// between them is impossible and the offline queue never misses a write.
+  Future<void> _writeSynced(String type, String id, String content) async {
+    final rev = await _clock.tick();
+    await storage.writeEntity(type, id, MemoryClock.withRev(content, rev));
+    await _journal.appendStoreWrite(
+      op: 'upsert',
+      type: type,
+      id: id,
+      content: MemoryClock.withRev(content, rev),
+      rev: rev,
     );
   }
 
-  Future<void> _writeAnswer(Answer a) async {
-    await storage.writeEntity(
-      'answer',
-      a.id,
-      _renderer.renderAnswer(a, source),
-    );
-  }
+  Future<void> _writeQuestion(Question q) =>
+      _writeSynced('question', q.id, _renderer.renderQuestion(q, source));
 
-  Future<void> _writeNote(Note n) async {
-    await storage.writeEntity('note', n.id, _renderer.renderNote(n, source));
-  }
+  Future<void> _writeAnswer(Answer a) =>
+      _writeSynced('answer', a.id, _renderer.renderAnswer(a, source));
+
+  Future<void> _writeNote(Note n) =>
+      _writeSynced('note', n.id, _renderer.renderNote(n, source));
 
   String? _typeFromId(String id) => typeFromId(id);
 

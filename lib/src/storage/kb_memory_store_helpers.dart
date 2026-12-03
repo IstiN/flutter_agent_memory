@@ -1,5 +1,22 @@
 part of 'kb_memory_store.dart';
 
+/// Merged update produced by [KBMemoryStore._updateEntity].
+typedef _MergedUpdate = ({
+  String text,
+  List<String> tags,
+  List<String> topics,
+  String area,
+  double importance,
+});
+
+/// Prepared add produced by [KBMemoryStore._prepareAdd].
+typedef _PreparedAdd = ({
+  String id,
+  String text,
+  String now,
+  EnrichedMemory enriched,
+});
+
 Future<String?> _readExistingSummary(KBMemoryStore store) async {
   return (await store.storage.readFile('MEMORY.md'))?.trim();
 }

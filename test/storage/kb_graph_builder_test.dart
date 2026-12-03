@@ -99,7 +99,10 @@ title: Dart
   test('skips entity files with mismatched frontmatter id', () async {
     final note = await store.addNote(text: 'Note', area: 'dev', tags: ['x']);
     final file = File('${tmpDir.path}/notes/${note.id}.md');
-    final content = file.readAsStringSync().replaceFirst('id: "${note.id}"', 'id: "n_9999"');
+    final content = file.readAsStringSync().replaceFirst(
+      'id: "${note.id}"',
+      'id: "n_9999"',
+    );
     file.writeAsStringSync(content);
 
     await KBGraphBuilder.file(tmpDir).build();
@@ -175,31 +178,34 @@ title: Alice
     expect(content, contains('### links_to'));
   });
 
-  test('high-level nodes are preferred when the diagram is truncated', () async {
-    final raw = await store.addNote(
-      text: 'Low level raw note.',
-      area: 'dev',
-      tags: ['x'],
-      level: MemoryLevel.raw,
-    );
-    final concept = await store.addNote(
-      text: 'High level concept note.',
-      area: 'dev',
-      tags: ['x'],
-      level: MemoryLevel.concept,
-    );
+  test(
+    'high-level nodes are preferred when the diagram is truncated',
+    () async {
+      final raw = await store.addNote(
+        text: 'Low level raw note.',
+        area: 'dev',
+        tags: ['x'],
+        level: MemoryLevel.raw,
+      );
+      final concept = await store.addNote(
+        text: 'High level concept note.',
+        area: 'dev',
+        tags: ['x'],
+        level: MemoryLevel.concept,
+      );
 
-    // Force truncation (total nodes = 4, limit = 3) so the preference logic
-    // is exercised. Small graphs show everything by default.
-    await KBGraphBuilder.file(tmpDir).build(maxMermaidNodes: 3);
+      // Force truncation (total nodes = 4, limit = 3) so the preference logic
+      // is exercised. Small graphs show everything by default.
+      await KBGraphBuilder.file(tmpDir).build(maxMermaidNodes: 3);
 
-    final content = File('${tmpDir.path}/GRAPH.md').readAsStringSync();
-    // The concept-level note should be included in the mermaid diagram.
-    expect(
-      content,
-      contains('n_${concept.id}_id["High level concept note."]'),
-    );
-    // The raw note is below the threshold and should be omitted.
-    expect(content, isNot(contains('n_${raw.id}_id')));
-  });
+      final content = File('${tmpDir.path}/GRAPH.md').readAsStringSync();
+      // The concept-level note should be included in the mermaid diagram.
+      expect(
+        content,
+        contains('n_${concept.id}_id["High level concept note."]'),
+      );
+      // The raw note is below the threshold and should be omitted.
+      expect(content, isNot(contains('n_${raw.id}_id')));
+    },
+  );
 }

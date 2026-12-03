@@ -88,13 +88,9 @@ class MemoryHistoryRecovery {
 
     // 2. Store's own live fingerprints (duplicate detection).
     final storeFps = <String>{};
-    for (final type in const ['question', 'answer', 'note']) {
-      for (final id in await store.listEntityIds(type)) {
-        final content = await store.readEntity(type, id);
-        if (content == null) continue;
-        final text = parser.entityText(type, content);
-        if (text != null) storeFps.add(memoryTextFingerprint(text));
-      }
+    for (final blob in await listEntityBlobs(store)) {
+      final text = parser.entityText(blob.type, blob.content);
+      if (text != null) storeFps.add(memoryTextFingerprint(text));
     }
 
     // 3. Walk the history of the live paths.
@@ -243,13 +239,8 @@ class MemoryHistoryRecovery {
   }
 
   String _typeOf(String path, String content) {
-    final raw = RegExp(
-      r'^type:[ \t]*(\S+)',
-      multiLine: true,
-    ).firstMatch(content)?.group(1);
-    if (raw != null) {
-      return raw.replaceAll('"', '').replaceAll("'", '').toLowerCase();
-    }
+    final raw = frontmatterField(content, 'type');
+    if (raw != null) return raw.toLowerCase();
     final dir = path.split('/').length >= 2
         ? path.split('/')[path.split('/').length - 2]
         : '';
@@ -260,14 +251,8 @@ class MemoryHistoryRecovery {
   }
 
   String _idOf(String path, String content) {
-    final raw = RegExp(
-      r'^id:[ \t]*(\S+)',
-      multiLine: true,
-    ).firstMatch(content)?.group(1);
-    if (raw != null) {
-      final id = raw.replaceAll('"', '').replaceAll("'", '');
-      if (id.isNotEmpty) return id;
-    }
+    final id = frontmatterField(content, 'id');
+    if (id != null && id.isNotEmpty) return id;
     return path.split('/').last.replaceAll('.md', '');
   }
 }

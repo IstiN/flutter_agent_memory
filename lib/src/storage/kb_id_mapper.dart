@@ -38,7 +38,11 @@ class KBIdMapper {
       );
     }
     for (final n in result.notes) {
-      mapping[n.id] = MemoryIdScheme.allocate('n', context.nextNoteId(), n.text);
+      mapping[n.id] = MemoryIdScheme.allocate(
+        'n',
+        context.nextNoteId(),
+        n.text,
+      );
     }
     return mapping;
   }

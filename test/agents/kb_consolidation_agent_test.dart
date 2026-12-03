@@ -9,7 +9,11 @@ class _FakeProvider implements LlmProvider {
   String get defaultModel => 'fake';
 
   @override
-  Future<String> chat(String prompt, {String? model, void Function()? onCancel}) async {
+  Future<String> chat(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async {
     return '''
 SUMMARY=# Summary
 

@@ -2,6 +2,7 @@ import '../utils/date_utils.dart';
 import '../utils/memory_utils.dart';
 import 'kb_storage.dart';
 import 'memory/memory_revision_service.dart';
+import 'memory_clock.dart';
 
 /// A single tombstone entry from the deletion ledger (`DELETIONS.md`).
 class MemoryDeletion {
@@ -24,6 +25,11 @@ class MemoryDeletion {
   /// cleanup notices).
   final String text;
 
+  /// Logical revision of the deletion (Lamport clock tick at delete time):
+  /// an add/update with rev <= deletedRev never resurrects the note (AC3).
+  /// 0 for legacy tombstones recorded before revisions existed.
+  final int deletedRev;
+
   const MemoryDeletion({
     required this.seq,
     required this.id,
@@ -31,6 +37,7 @@ class MemoryDeletion {
     required this.fingerprint,
     required this.deletedAt,
     required this.text,
+    this.deletedRev = 0,
   });
 }
 
@@ -46,14 +53,17 @@ class MemoryTombstoneStore {
   MemoryTombstoneStore(
     this.storage, {
     MemoryRevisionService? revision,
+    MemoryClock? clock,
     this.maxLedgerEntries = 500,
-  }) : revision = revision ?? MemoryRevisionService(storage);
+  }) : revision = revision ?? MemoryRevisionService(storage),
+       clock = clock ?? MemoryClock(storage);
 
   static const String ledgerFile = 'DELETIONS.md';
   static const String deletedDir = 'deleted';
 
   final KbStorage storage;
   final MemoryRevisionService revision;
+  final MemoryClock clock;
   final int maxLedgerEntries;
 
   /// The exact on-disk name of a deletion record (mirror format): a pure
@@ -79,6 +89,7 @@ class MemoryTombstoneStore {
     var type = field('type') ?? '';
     if (type.isEmpty) type = typeFromId(id) ?? '';
     if (fingerprint.isEmpty) fingerprint = memoryTextFingerprint(id);
+    final deletedRev = int.tryParse(field('deletedRev') ?? '') ?? 0;
     // Body after the frontmatter block is the text excerpt.
     final body = content.split('\n---\n').last.trim();
     return MemoryDeletion(
@@ -88,6 +99,7 @@ class MemoryTombstoneStore {
       fingerprint: fingerprint,
       deletedAt: '',
       text: body,
+      deletedRev: deletedRev,
     );
   }
 
@@ -140,6 +152,9 @@ class MemoryTombstoneStore {
   }) async {
     final existing = await storage.readFile(ledgerFile);
     final parsed = parseLedgerWithCursor(existing);
+    // The deletion is a write: it takes a logical revision so a stale add
+    // (rev <= deletedRev) can never resurrect the note (AC3).
+    final deletedRev = await clock.tick();
     final entry = MemoryDeletion(
       seq: parsed.nextSeq,
       id: id,
@@ -147,6 +162,7 @@ class MemoryTombstoneStore {
       fingerprint: fingerprint,
       deletedAt: deletedAt ?? currentUtcTimestamp(),
       text: sanitizeLedgerText(text),
+      deletedRev: deletedRev,
     );
     if (existing == null) {
       await storage.writeFile(ledgerFile, ledgerHeader(0));
@@ -180,9 +196,16 @@ class MemoryTombstoneStore {
     required String fingerprint,
     String text = '',
     String deletedAt = '',
+    int deletedRev = 0,
   }) async {
     final existing = await byFingerprint(fingerprint);
-    if (existing != null && existing.id == id) return;
+    if (existing != null &&
+        existing.id == id &&
+        existing.deletedRev >= deletedRev) {
+      return;
+    }
+    // Observe the remote revision so this replica's clock keeps pace.
+    final rev = await clock.observe(deletedRev);
     final nextSeq = parseLedgerWithCursor(
       await storage.readFile(ledgerFile),
     ).nextSeq;
@@ -193,6 +216,7 @@ class MemoryTombstoneStore {
       fingerprint: fingerprint,
       deletedAt: deletedAt,
       text: sanitizeLedgerText(text),
+      deletedRev: rev > deletedRev ? rev : deletedRev,
     );
     await storage.writeFile(
       deletedFileName(id, fingerprint),
@@ -255,7 +279,7 @@ class MemoryTombstoneStore {
   static String formatEntry(MemoryDeletion e) =>
       '- seq: ${e.seq} | id: ${e.id} | type: ${e.type} | '
       'fingerprint: ${e.fingerprint} | deletedAt: ${e.deletedAt} | '
-      'text: ${e.text}\n';
+      'rev: ${e.deletedRev} | text: ${e.text}\n';
 
   /// Deterministic content: identical for the same (id, fingerprint, text)
   /// on every branch and every machine, so git add/add merges of the same
@@ -266,6 +290,7 @@ class MemoryTombstoneStore {
 id: ${e.id}
 fingerprint: ${e.fingerprint}
 type: ${e.type}
+deletedRev: ${e.deletedRev}
 ---
 
 ${e.text}
@@ -344,6 +369,7 @@ ${e.text}
       fingerprint: fingerprint,
       deletedAt: fields['deletedAt'] ?? '',
       text: text,
+      deletedRev: int.tryParse(fields['rev'] ?? '') ?? 0,
     );
   }
 

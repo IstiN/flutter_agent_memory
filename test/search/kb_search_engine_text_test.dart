@@ -10,7 +10,11 @@ class _FakeTagProvider implements LlmProvider {
   String get defaultModel => 'fake';
 
   @override
-  Future<String> chat(String prompt, {String? model, void Function()? onCancel}) async {
+  Future<String> chat(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async {
     return '{"tags": ["unit-tests", "dart"]}';
   }
 
@@ -125,10 +129,7 @@ Use the test package.
   });
 
   test('searchByText skips reranking when rerankTopN is zero', () async {
-    final result = await engine.searchByText(
-      'Dart tests',
-      rerankTopN: 0,
-    );
+    final result = await engine.searchByText('Dart tests', rerankTopN: 0);
     expect(result.results, isNotEmpty);
   });
 }
@@ -138,8 +139,11 @@ class _AlwaysUnknownTagsProvider implements LlmProvider {
   String get defaultModel => 'fake';
 
   @override
-  Future<String> chat(String prompt, {String? model, void Function()? onCancel}) async =>
-      '{"tags": ["kubernetes"]}';
+  Future<String> chat(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async => '{"tags": ["kubernetes"]}';
 
   @override
   Future<String> chatMessages(

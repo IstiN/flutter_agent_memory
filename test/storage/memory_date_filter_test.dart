@@ -21,7 +21,10 @@ void main() {
     await store.addNote(text: 'New note.', area: 'dev', tags: ['x']);
 
     final now = DateTime.now().toUtc();
-    final all = await store.list(type: 'note', asOf: now.add(const Duration(days: 365)));
+    final all = await store.list(
+      type: 'note',
+      asOf: now.add(const Duration(days: 365)),
+    );
     expect(all.length, 2);
 
     final onlyOld = await store.list(type: 'note', asOf: now);

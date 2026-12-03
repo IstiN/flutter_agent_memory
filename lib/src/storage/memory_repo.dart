@@ -61,6 +61,10 @@ class MemoryRepoInit {
     '.last_deletions',
     'MEMORY.md',
     'DELETIONS.md',
+    // Logical clock counter (rev seed) and the offline op journal — both
+    // local: the hosted store carries authoritative state across clones.
+    'MEMORY.clock',
+    'ops.jsonl',
   ];
 
   /// Merge-driver assignments for conflict-prone files.

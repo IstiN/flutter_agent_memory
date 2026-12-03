@@ -31,12 +31,14 @@ void main() {
   });
 
   test('ignores lines without equals', () {
-    final file = File('${tmpDir.path}/.env')..writeAsStringSync('NO_EQUALS\nKEY=value');
+    final file = File('${tmpDir.path}/.env')
+      ..writeAsStringSync('NO_EQUALS\nKEY=value');
     expect(loadDotEnv(file.path), {'KEY': 'value'});
   });
 
   test('trims keys and values', () {
-    final file = File('${tmpDir.path}/.env')..writeAsStringSync('  KEY  =  value  ');
+    final file = File('${tmpDir.path}/.env')
+      ..writeAsStringSync('  KEY  =  value  ');
     expect(loadDotEnv(file.path), {'KEY': 'value'});
   });
 }

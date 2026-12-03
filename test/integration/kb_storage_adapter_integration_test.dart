@@ -14,7 +14,11 @@ class _KeywordProvider implements LlmProvider {
   String get defaultModel => 'fake';
 
   @override
-  Future<String> chat(String prompt, {String? model, void Function()? onCancel}) async {
+  Future<String> chat(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async {
     final lower = prompt.toLowerCase();
     if (lower.contains('state') || lower.contains('riverpod')) {
       return '{"tags": ["riverpod", "state-management", "flutter"]}';
@@ -32,8 +36,7 @@ class _KeywordProvider implements LlmProvider {
     List<LlmMessage> messages, {
     String? model,
     void Function()? onCancel,
-  }) =>
-      chat(messages.first.content);
+  }) => chat(messages.first.content);
 
   @override
   Stream<String> chatStream(
@@ -183,29 +186,26 @@ void main() {
       });
     });
 
-  group('_KeywordProvider', () {
-    final provider = _KeywordProvider();
+    group('_KeywordProvider', () {
+      final provider = _KeywordProvider();
 
-    test('returns state-management tags for state prompts', () async {
-      expect(
-        await provider.chat('Flutter state management'),
-        contains('state-management'),
-      );
-    });
+      test('returns state-management tags for state prompts', () async {
+        expect(
+          await provider.chat('Flutter state management'),
+          contains('state-management'),
+        );
+      });
 
-    test('returns CI/CD tags for CI prompts', () async {
-      expect(
-        await provider.chat('github actions deploy ci'),
-        contains('ci-cd'),
-      );
-    });
+      test('returns CI/CD tags for CI prompts', () async {
+        expect(
+          await provider.chat('github actions deploy ci'),
+          contains('ci-cd'),
+        );
+      });
 
-    test('returns default dart tags for unrelated prompts', () async {
-      expect(
-        await provider.chat('something else'),
-        contains('dart'),
-      );
+      test('returns default dart tags for unrelated prompts', () async {
+        expect(await provider.chat('something else'), contains('dart'));
+      });
     });
-  });
-}
+  }
 }

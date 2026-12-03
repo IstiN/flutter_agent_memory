@@ -50,10 +50,10 @@ abstract final class MemoryIdScheme {
         ? '|q=$answersQuestion'
         : '';
     final input = '${normalizeMemoryText(text)}$discriminator';
-    return md5.convert(utf8.encode(input)).toString().substring(
-      0,
-      idHashLength,
-    );
+    return md5
+        .convert(utf8.encode(input))
+        .toString()
+        .substring(0, idHashLength);
   }
 
   /// Extracts the sequential index from a legacy or suffixed id.

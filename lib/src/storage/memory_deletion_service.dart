@@ -224,12 +224,14 @@ class MemoryDeletionService {
     required String fingerprint,
     String text = '',
     String deletedAt = '',
+    int deletedRev = 0,
   }) => _tombstones.apply(
     id: id,
     type: type,
     fingerprint: fingerprint,
     text: text,
     deletedAt: deletedAt,
+    deletedRev: deletedRev,
   );
 
   /// The exact on-disk name of a deletion record (mirror format).

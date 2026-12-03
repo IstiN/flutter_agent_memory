@@ -16,10 +16,7 @@ void main() {
   });
 
   test('writes summary directly when no expected hash', () async {
-    final result = ConsolidationResult(
-      summary: 'Global summary.',
-      skills: [],
-    );
+    final result = ConsolidationResult(summary: 'Global summary.', skills: []);
     await writer.write(result);
 
     expect(storage.readFile('MEMORY.md'), 'Global summary.');
@@ -27,10 +24,7 @@ void main() {
 
   test('uses revision service when expected hash is provided', () async {
     final current = await revision.read();
-    final result = ConsolidationResult(
-      summary: 'Updated summary.',
-      skills: [],
-    );
+    final result = ConsolidationResult(summary: 'Updated summary.', skills: []);
     await writer.write(result, expectedRevisionHash: current.hash);
 
     expect(storage.readFile('MEMORY.md'), 'Updated summary.');
@@ -38,10 +32,7 @@ void main() {
 
   test('throws on concurrent revision mismatch', () async {
     storage.writeFile('MEMORY.md', 'other');
-    final result = ConsolidationResult(
-      summary: 'Updated summary.',
-      skills: [],
-    );
+    final result = ConsolidationResult(summary: 'Updated summary.', skills: []);
     expect(
       () => writer.write(result, expectedRevisionHash: 'stale-hash'),
       throwsA(isA<ConcurrentRevisionException>()),

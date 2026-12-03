@@ -4,24 +4,24 @@ import 'package:test/test.dart';
 void main() {
   group('parseTagGeneratorLines', () {
     test('parses TAG= lines', () {
-      expect(
-        parseTagGeneratorLines('TAG=dart\nTAG=flutter'),
-        ['dart', 'flutter'],
-      );
+      expect(parseTagGeneratorLines('TAG=dart\nTAG=flutter'), [
+        'dart',
+        'flutter',
+      ]);
     });
 
     test('ignores surrounding whitespace and empty lines', () {
-      expect(
-        parseTagGeneratorLines('\n  TAG=dart  \n\nTAG=flutter\n'),
-        ['dart', 'flutter'],
-      );
+      expect(parseTagGeneratorLines('\n  TAG=dart  \n\nTAG=flutter\n'), [
+        'dart',
+        'flutter',
+      ]);
     });
 
     test('falls back to JSON tags field', () {
-      expect(
-        parseTagGeneratorLines('{"tags": ["riverpod", "state"]}'),
-        ['riverpod', 'state'],
-      );
+      expect(parseTagGeneratorLines('{"tags": ["riverpod", "state"]}'), [
+        'riverpod',
+        'state',
+      ]);
     });
 
     test('returns empty list when nothing matches', () {
@@ -31,17 +31,17 @@ void main() {
 
   group('parseRerankerLines', () {
     test('parses RANKED_ID= lines', () {
-      expect(
-        parseRerankerLines('RANKED_ID=n_0002\nRANKED_ID=n_0001'),
-        ['n_0002', 'n_0001'],
-      );
+      expect(parseRerankerLines('RANKED_ID=n_0002\nRANKED_ID=n_0001'), [
+        'n_0002',
+        'n_0001',
+      ]);
     });
 
     test('falls back to JSON rankedIds field', () {
-      expect(
-        parseRerankerLines('{"rankedIds": ["n_0002", "n_0001"]}'),
-        ['n_0002', 'n_0001'],
-      );
+      expect(parseRerankerLines('{"rankedIds": ["n_0002", "n_0001"]}'), [
+        'n_0002',
+        'n_0001',
+      ]);
     });
   });
 

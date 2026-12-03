@@ -12,7 +12,11 @@ class _FakeProvider implements LlmProvider {
   String get defaultModel => 'fake';
 
   @override
-  Future<String> chat(String prompt, {String? model, void Function()? onCancel}) async {
+  Future<String> chat(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async {
     return '''
 MAPPING | answerId=n_1 | questionId=q_1 | confidence=0.9
 MAPPING | answerId=a_1 | questionId=q_2 | confidence=0.7
@@ -83,8 +87,20 @@ void main() {
       ),
       KBContext(
         existingQuestions: [
-          const QuestionSummary(id: 'q_1', author: 'X', text: 'State?', area: 'dev', answered: false),
-          const QuestionSummary(id: 'q_2', author: 'Y', text: 'Provider?', area: 'dev', answered: false),
+          const QuestionSummary(
+            id: 'q_1',
+            author: 'X',
+            text: 'State?',
+            area: 'dev',
+            answered: false,
+          ),
+          const QuestionSummary(
+            id: 'q_2',
+            author: 'Y',
+            text: 'Provider?',
+            area: 'dev',
+            answered: false,
+          ),
         ],
       ),
     );
@@ -101,7 +117,13 @@ void main() {
       const AnalysisResult(questions: [], answers: [], notes: []),
       KBContext(
         existingQuestions: [
-          const QuestionSummary(id: 'q_1', author: 'X', text: 'State?', area: 'dev', answered: false),
+          const QuestionSummary(
+            id: 'q_1',
+            author: 'X',
+            text: 'State?',
+            area: 'dev',
+            answered: false,
+          ),
         ],
       ),
     );

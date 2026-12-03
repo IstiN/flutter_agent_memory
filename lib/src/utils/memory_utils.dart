@@ -42,3 +42,16 @@ String memoryTextFingerprint(String text) =>
 /// text at the same level are considered duplicates even if their IDs differ.
 String memoryFingerprint(Note note) =>
     '${MemoryLevel.nameOf(note.level)}:${normalizeMemoryText(note.text)}';
+
+/// Reads a single-valued frontmatter field (`key: value`, optional
+/// quotes) from record markdown; null when absent. Shared by the recovery
+/// and revisit passes — keep the parsing in one place.
+String? frontmatterField(String content, String key) {
+  final raw = RegExp(
+    '^$key:[ \\t]*(\\S+)',
+    multiLine: true,
+  ).firstMatch(content)?.group(1);
+  if (raw == null) return null;
+  final value = raw.replaceAll('"', '').replaceAll("'", '');
+  return value.isEmpty ? null : value;
+}

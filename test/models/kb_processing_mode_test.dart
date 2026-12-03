@@ -7,18 +7,39 @@ void main() {
   });
 
   test('parses process mode variants', () {
-    expect(KBProcessingModeParsing.fromString('process_only'), KBProcessingMode.processOnly);
-    expect(KBProcessingModeParsing.fromString('process-only'), KBProcessingMode.processOnly);
-    expect(KBProcessingModeParsing.fromString('process'), KBProcessingMode.processOnly);
+    expect(
+      KBProcessingModeParsing.fromString('process_only'),
+      KBProcessingMode.processOnly,
+    );
+    expect(
+      KBProcessingModeParsing.fromString('process-only'),
+      KBProcessingMode.processOnly,
+    );
+    expect(
+      KBProcessingModeParsing.fromString('process'),
+      KBProcessingMode.processOnly,
+    );
   });
 
   test('parses aggregate mode variants', () {
-    expect(KBProcessingModeParsing.fromString('aggregate_only'), KBProcessingMode.aggregateOnly);
-    expect(KBProcessingModeParsing.fromString('aggregate-only'), KBProcessingMode.aggregateOnly);
-    expect(KBProcessingModeParsing.fromString('aggregate'), KBProcessingMode.aggregateOnly);
+    expect(
+      KBProcessingModeParsing.fromString('aggregate_only'),
+      KBProcessingMode.aggregateOnly,
+    );
+    expect(
+      KBProcessingModeParsing.fromString('aggregate-only'),
+      KBProcessingMode.aggregateOnly,
+    );
+    expect(
+      KBProcessingModeParsing.fromString('aggregate'),
+      KBProcessingMode.aggregateOnly,
+    );
   });
 
   test('defaults to full for unknown values', () {
-    expect(KBProcessingModeParsing.fromString('unknown'), KBProcessingMode.full);
+    expect(
+      KBProcessingModeParsing.fromString('unknown'),
+      KBProcessingMode.full,
+    );
   });
 }

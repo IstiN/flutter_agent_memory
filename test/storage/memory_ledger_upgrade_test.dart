@@ -33,31 +33,43 @@ void main() {
 
   /// The canonical 0.1.x ledger shape, including the `count:` header line.
   String legacyLedger(int entries) {
-    final buffer = StringBuffer('---\ncount: $entries\nconsolidatedUpTo: 0\n---\n');
+    final buffer = StringBuffer(
+      '---\ncount: $entries\nconsolidatedUpTo: 0\n---\n',
+    );
     for (var i = 1; i <= entries; i++) {
-      buffer.write(ledgerLine(i, 'n_${i.toString().padLeft(4, '0')}', 'note', 'old fact $i'));
+      buffer.write(
+        ledgerLine(
+          i,
+          'n_${i.toString().padLeft(4, '0')}',
+          'note',
+          'old fact $i',
+        ),
+      );
     }
     return buffer.toString();
   }
 
   group('0.1.x ledger upgrade', () {
-    test('canonical 0.1.x ledger entries survive the first 0.2.x delete', () async {
-      final s = store();
-      await s.storage.writeFile('DELETIONS.md', legacyLedger(5));
-      final note = await s.addNote(text: 'Fresh fact to delete.');
+    test(
+      'canonical 0.1.x ledger entries survive the first 0.2.x delete',
+      () async {
+        final s = store();
+        await s.storage.writeFile('DELETIONS.md', legacyLedger(5));
+        final note = await s.addNote(text: 'Fresh fact to delete.');
 
-      expect(await s.deleteRecord(note.id), isTrue);
+        expect(await s.deleteRecord(note.id), isTrue);
 
-      final ledger = (await s.storage.readFile('DELETIONS.md'))!;
-      // All five legacy entries are still there...
-      for (var i = 1; i <= 5; i++) {
-        expect(ledger, contains('old fact $i'));
-      }
-      // ...and the new deletion continues the sequence, not restarts it.
-      // (The inert legacy `count:` line stays — append-only never rewrites
-      // history; the parser simply ignores it.)
-      expect(ledger, contains('seq: 6'));
-    });
+        final ledger = (await s.storage.readFile('DELETIONS.md'))!;
+        // All five legacy entries are still there...
+        for (var i = 1; i <= 5; i++) {
+          expect(ledger, contains('old fact $i'));
+        }
+        // ...and the new deletion continues the sequence, not restarts it.
+        // (The inert legacy `count:` line stays — append-only never rewrites
+        // history; the parser simply ignores it.)
+        expect(ledger, contains('seq: 6'));
+      },
+    );
 
     test('tombstones from a 0.1.x ledger still block re-capture', () async {
       final s = store();
@@ -65,8 +77,8 @@ void main() {
       await s.storage.writeFile(
         'DELETIONS.md',
         '---\ncount: 1\nconsolidatedUpTo: 0\n---\n'
-        '- seq: 1 | id: n_0001 | type: note | fingerprint: $fp | '
-        'deletedAt: 2026-01-01T00:00:00Z | text: Old deleted fact.\n',
+            '- seq: 1 | id: n_0001 | type: note | fingerprint: $fp | '
+            'deletedAt: 2026-01-01T00:00:00Z | text: Old deleted fact.\n',
       );
       expect(await s.hasDeletedText('Old deleted fact.'), isTrue);
       expect(await s.isDeleted('n_0001'), isTrue);
@@ -77,7 +89,7 @@ void main() {
       await s.storage.writeFile(
         'DELETIONS.md',
         '---\nconsolidatedUpTo: 0\n---\n'
-        '- seq: 7 | id: n_0042 | fingerprint: fpX | deletedAt: 2026-01-01T00:00:00Z | text: x\n',
+            '- seq: 7 | id: n_0042 | fingerprint: fpX | deletedAt: 2026-01-01T00:00:00Z | text: x\n',
       );
       final service = MemoryDeletionService(s.storage);
       expect(await service.isDeleted('n_0042'), isTrue);
@@ -126,27 +138,30 @@ void main() {
       await s.storage.writeFile(
         'DELETIONS.md',
         '---\nconsolidatedUpTo: 0\n---\n'
-        '${ledgerLine(1, 'n_0001', 'note', 'fact one')}'
-        '${ledgerLine(1, 'n_0002', 'note', 'fact two')}',
+            '${ledgerLine(1, 'n_0001', 'note', 'fact one')}'
+            '${ledgerLine(1, 'n_0002', 'note', 'fact two')}',
       );
       final service = MemoryDeletionService(s.storage);
       expect(await service.isDeleted('n_0001'), isTrue);
       expect(await service.isDeleted('n_0002'), isTrue);
     });
 
-    test('markConsolidated appends a cursor line instead of rewriting', () async {
-      final s = store();
-      final note = await s.addNote(text: 'To delete.');
-      await s.deleteRecord(note.id);
-      final before = (await s.storage.readFile('DELETIONS.md'))!;
+    test(
+      'markConsolidated appends a cursor line instead of rewriting',
+      () async {
+        final s = store();
+        final note = await s.addNote(text: 'To delete.');
+        await s.deleteRecord(note.id);
+        final before = (await s.storage.readFile('DELETIONS.md'))!;
 
-      final service = MemoryDeletionService(s.storage);
-      await service.markConsolidated(1);
+        final service = MemoryDeletionService(s.storage);
+        await service.markConsolidated(1);
 
-      final after = (await s.storage.readFile('DELETIONS.md'))!;
-      expect(after, startsWith(before));
-      expect(after, contains('consolidatedUpTo: 1'));
-      expect(await service.pendingDeletions(), isEmpty);
-    });
+        final after = (await s.storage.readFile('DELETIONS.md'))!;
+        expect(after, startsWith(before));
+        expect(after, contains('consolidatedUpTo: 1'));
+        expect(await service.pendingDeletions(), isEmpty);
+      },
+    );
   });
 }

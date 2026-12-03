@@ -109,3 +109,34 @@ extension KbStorageAppend on KbStorage {
     await writeFile(path, '$existing$content');
   }
 }
+
+/// A live entity record of a store: entity type, id, raw markdown content.
+class KbRecordBlob {
+  final String type;
+  final String id;
+  final String content;
+
+  const KbRecordBlob({
+    required this.type,
+    required this.id,
+    required this.content,
+  });
+}
+
+/// Lists every live entity record of [storage] across the standard types —
+/// the shared snapshot used by the sync engine, the revisit pass and the
+/// history recovery (one implementation instead of three near-copies).
+Future<List<KbRecordBlob>> listEntityBlobs(
+  KbStorage storage, {
+  List<String> types = const ['question', 'answer', 'note'],
+}) async {
+  final blobs = <KbRecordBlob>[];
+  for (final type in types) {
+    for (final id in await storage.listEntityIds(type)) {
+      final content = await storage.readEntity(type, id);
+      if (content == null) continue;
+      blobs.add(KbRecordBlob(type: type, id: id, content: content));
+    }
+  }
+  return blobs;
+}

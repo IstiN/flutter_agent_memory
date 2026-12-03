@@ -104,7 +104,9 @@ void main() {
     test('DELETEs entity and returns null on 404', () async {
       storage = HttpKbStorage(
         'http://localhost/kb',
-        client: _buildClient({'DELETE /kb/entities/question/q_0001': 'ok'}, requests),
+        client: _buildClient({
+          'DELETE /kb/entities/question/q_0001': 'ok',
+        }, requests),
       );
 
       await storage.deleteEntity('question', 'q_0001');

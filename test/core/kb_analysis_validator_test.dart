@@ -5,29 +5,35 @@ import 'package:flutter_agent_memory/src/models/note.dart';
 import 'package:flutter_agent_memory/src/models/question.dart';
 import 'package:test/test.dart';
 
-Question _q({String author = 'A', String date = '2024-01-01', String area = 'a'}) =>
-    Question(
-      id: 'q_1',
-      author: author,
-      text: 't',
-      date: date,
-      area: area,
-      topics: const [],
-      tags: const [],
-      links: const [],
-    );
+Question _q({
+  String author = 'A',
+  String date = '2024-01-01',
+  String area = 'a',
+}) => Question(
+  id: 'q_1',
+  author: author,
+  text: 't',
+  date: date,
+  area: area,
+  topics: const [],
+  tags: const [],
+  links: const [],
+);
 
-Answer _a({String author = 'A', String date = '2024-01-01', String area = 'a'}) =>
-    Answer(
-      id: 'a_1',
-      author: author,
-      text: 't',
-      date: date,
-      area: area,
-      topics: const [],
-      tags: const [],
-      links: const [],
-    );
+Answer _a({
+  String author = 'A',
+  String date = '2024-01-01',
+  String area = 'a',
+}) => Answer(
+  id: 'a_1',
+  author: author,
+  text: 't',
+  date: date,
+  area: area,
+  topics: const [],
+  tags: const [],
+  links: const [],
+);
 
 Note _n({String author = 'A', String date = '2024-01-01', String area = 'a'}) =>
     Note(

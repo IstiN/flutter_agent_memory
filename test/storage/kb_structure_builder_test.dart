@@ -115,7 +115,8 @@ void main() {
   });
 
   test('updateTopicWithStats injects activity and contributors', () {
-    final topicDir = Directory('${tmpDir.path}/topics/dart')..createSync(recursive: true);
+    final topicDir = Directory('${tmpDir.path}/topics/dart')
+      ..createSync(recursive: true);
     File('${topicDir.path}/dart.md').writeAsStringSync('''---
 type: topic
 title: Dart
@@ -145,8 +146,10 @@ created: 2024-01-01T00:00:00Z
   });
 
   test('updateTopicWithStats skips missing topic file', () {
-    expect(() => builder.updateTopicWithStats(tmpDir, 'missing', 1, 0, 0, []),
-        returnsNormally);
+    expect(
+      () => builder.updateTopicWithStats(tmpDir, 'missing', 1, 0, 0, []),
+      returnsNormally,
+    );
   });
 
   test('buildTopicFiles links questions, answers and notes', () {
@@ -360,8 +363,7 @@ Old content
       contributions,
     );
 
-    final content = File('${personDir.path}/alice_smith.md')
-        .readAsStringSync();
+    final content = File('${personDir.path}/alice_smith.md').readAsStringSync();
     expect(content, contains('questionsAsked: 1'));
     expect(content, contains('answersProvided: 1'));
     expect(content, contains('[[../../answers/a_0001|a_0001]]'));

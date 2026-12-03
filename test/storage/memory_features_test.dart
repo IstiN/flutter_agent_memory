@@ -14,15 +14,33 @@ void main() {
     });
 
     test('skips duplicate notes', () async {
-      await store.addNote(text: 'My name is Vova.', area: 'general', tags: ['x']);
-      await store.addNote(text: '  my name is Vova.  ', area: 'general', tags: ['x']);
+      await store.addNote(
+        text: 'My name is Vova.',
+        area: 'general',
+        tags: ['x'],
+      );
+      await store.addNote(
+        text: '  my name is Vova.  ',
+        area: 'general',
+        tags: ['x'],
+      );
       final notes = await store.list(type: 'note');
       expect(notes.length, 1);
     });
 
     test('allows different memory levels for same text', () async {
-      await store.addNote(text: 'Insight.', area: 'general', tags: ['x'], level: MemoryLevel.raw);
-      await store.addNote(text: 'Insight.', area: 'general', tags: ['x'], level: MemoryLevel.consolidated);
+      await store.addNote(
+        text: 'Insight.',
+        area: 'general',
+        tags: ['x'],
+        level: MemoryLevel.raw,
+      );
+      await store.addNote(
+        text: 'Insight.',
+        area: 'general',
+        tags: ['x'],
+        level: MemoryLevel.consolidated,
+      );
       final notes = await store.list(type: 'note');
       expect(notes.length, 2);
     });
@@ -82,10 +100,16 @@ void main() {
       );
 
       await store.addNote(text: 'Raw fact.', area: 'general', tags: ['x']);
-      expect((await store.list(type: 'note')).first.note!.level, MemoryLevel.raw);
+      expect(
+        (await store.list(type: 'note')).first.note!.level,
+        MemoryLevel.raw,
+      );
       final changed = await store.maintainMemoryLevels();
       expect(changed, 1);
-      expect((await store.list(type: 'note')).first.note!.level, MemoryLevel.consolidated);
+      expect(
+        (await store.list(type: 'note')).first.note!.level,
+        MemoryLevel.consolidated,
+      );
 
       tmpDir.deleteSync(recursive: true);
     });
@@ -156,7 +180,10 @@ void main() {
         sourceScope: 'project-atlas',
       );
       expect(copied, isNotNull);
-      expect((await personal.list(type: 'note')).first.text, contains('(said in project-atlas)'));
+      expect(
+        (await personal.list(type: 'note')).first.text,
+        contains('(said in project-atlas)'),
+      );
     });
   });
 }

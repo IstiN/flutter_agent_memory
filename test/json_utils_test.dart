@@ -94,7 +94,8 @@ void main() {
     });
 
     test('repairs malformed Gemma dates', () {
-      const broken = '{"d1": "202310-27T0500Z", "d2": "202310-7T00Z", "d3": "202310-7000"}';
+      const broken =
+          '{"d1": "202310-27T0500Z", "d2": "202310-7T00Z", "d3": "202310-7000"}';
       final result = sanitizeJson(broken);
       final decoded = jsonDecode(result) as Map<String, dynamic>;
       expect(decoded['d1'], '2023-10-27T05:00:00Z');
@@ -112,7 +113,8 @@ void main() {
     });
 
     test('repairs broken array objects', () {
-      const broken = '{"answers": [{"id": "a_1", "text": "first"\n{"id": "a_2", "text": "second"}]}';
+      const broken =
+          '{"answers": [{"id": "a_1", "text": "first"\n{"id": "a_2", "text": "second"}]}';
       final result = sanitizeJson(broken);
       final decoded = jsonDecode(result) as Map<String, dynamic>;
       final answers = decoded['answers'] as List<dynamic>;

@@ -15,18 +15,34 @@ class _StubProvider implements LlmProvider {
   String get defaultModel => 'stub';
 
   @override
-  Future<String> chat(String prompt, {String? model, void Function()? onCancel}) async => response;
+  Future<String> chat(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async => response;
 
   @override
-  Future<String> chatMessages(messages, {String? model, void Function()? onCancel}) async => response;
+  Future<String> chatMessages(
+    messages, {
+    String? model,
+    void Function()? onCancel,
+  }) async => response;
 
   @override
-  Stream<String> chatStream(String prompt, {String? model, void Function()? onCancel}) async* {
+  Stream<String> chatStream(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async* {
     yield response;
   }
 
   @override
-  Stream<String> chatMessagesStream(messages, {String? model, void Function()? onCancel}) async* {
+  Stream<String> chatMessagesStream(
+    messages, {
+    String? model,
+    void Function()? onCancel,
+  }) async* {
     yield response;
   }
 
@@ -39,45 +55,65 @@ void main() {
     final analysis = AnalysisResult(questions: [], answers: [], notes: []);
     final context = KBContext(
       existingQuestions: [
-        const QuestionSummary(id: 'q_1', author: 'A', text: 'x', area: 'dev', answered: true),
+        const QuestionSummary(
+          id: 'q_1',
+          author: 'A',
+          text: 'x',
+          area: 'dev',
+          answered: true,
+        ),
       ],
     );
 
-    final service = KBQAMappingService(KBQuestionAnswerMappingAgent(_StubProvider('')));
+    final service = KBQAMappingService(
+      KBQuestionAnswerMappingAgent(_StubProvider('')),
+    );
     await service.applyMapping(analysis, context);
     expect(analysis.answers, isEmpty);
   });
 
-  test('links answer to existing question above confidence threshold', () async {
-    final analysis = AnalysisResult(
-      questions: [],
-      answers: [
-        Answer(
-          id: 'a_1',
-          author: 'B',
-          text: 'Use Riverpod.',
-          date: '2024-01-01T00:00:00Z',
-          area: 'dev',
-          topics: ['state'],
-          tags: ['riverpod'],
-          links: const [],
-          quality: 0.9,
-        ),
-      ],
-      notes: [],
-    );
-    final context = KBContext(
-      existingQuestions: [
-        const QuestionSummary(id: 'q_1', author: 'A', text: 'State?', area: 'dev', answered: false),
-      ],
-    );
+  test(
+    'links answer to existing question above confidence threshold',
+    () async {
+      final analysis = AnalysisResult(
+        questions: [],
+        answers: [
+          Answer(
+            id: 'a_1',
+            author: 'B',
+            text: 'Use Riverpod.',
+            date: '2024-01-01T00:00:00Z',
+            area: 'dev',
+            topics: ['state'],
+            tags: ['riverpod'],
+            links: const [],
+            quality: 0.9,
+          ),
+        ],
+        notes: [],
+      );
+      final context = KBContext(
+        existingQuestions: [
+          const QuestionSummary(
+            id: 'q_1',
+            author: 'A',
+            text: 'State?',
+            area: 'dev',
+            answered: false,
+          ),
+        ],
+      );
 
-    final response = 'MAPPING | ANSWERID=a_1 | QUESTIONID=q_1 | CONFIDENCE=0.9';
-    final service = KBQAMappingService(KBQuestionAnswerMappingAgent(_StubProvider(response)));
-    await service.applyMapping(analysis, context);
+      final response =
+          'MAPPING | ANSWERID=a_1 | QUESTIONID=q_1 | CONFIDENCE=0.9';
+      final service = KBQAMappingService(
+        KBQuestionAnswerMappingAgent(_StubProvider(response)),
+      );
+      await service.applyMapping(analysis, context);
 
-    expect(analysis.answers.first.answersQuestion, 'q_1');
-  });
+      expect(analysis.answers.first.answersQuestion, 'q_1');
+    },
+  );
 
   test('links note to existing question above confidence threshold', () async {
     final analysis = AnalysisResult(
@@ -99,12 +135,20 @@ void main() {
     );
     final context = KBContext(
       existingQuestions: [
-        const QuestionSummary(id: 'q_1', author: 'A', text: 'State?', area: 'dev', answered: false),
+        const QuestionSummary(
+          id: 'q_1',
+          author: 'A',
+          text: 'State?',
+          area: 'dev',
+          answered: false,
+        ),
       ],
     );
 
     final response = 'MAPPING | ANSWERID=n_1 | QUESTIONID=q_1 | CONFIDENCE=0.9';
-    final service = KBQAMappingService(KBQuestionAnswerMappingAgent(_StubProvider(response)));
+    final service = KBQAMappingService(
+      KBQuestionAnswerMappingAgent(_StubProvider(response)),
+    );
     await service.applyMapping(analysis, context);
 
     expect(analysis.notes.first.answersQuestions, contains('q_1'));
@@ -130,12 +174,20 @@ void main() {
     );
     final context = KBContext(
       existingQuestions: [
-        const QuestionSummary(id: 'q_1', author: 'A', text: 'x', area: 'dev', answered: false),
+        const QuestionSummary(
+          id: 'q_1',
+          author: 'A',
+          text: 'x',
+          area: 'dev',
+          answered: false,
+        ),
       ],
     );
 
     final response = 'MAPPING | ANSWERID=a_1 | QUESTIONID=q_1 | CONFIDENCE=0.5';
-    final service = KBQAMappingService(KBQuestionAnswerMappingAgent(_StubProvider(response)));
+    final service = KBQAMappingService(
+      KBQuestionAnswerMappingAgent(_StubProvider(response)),
+    );
     await service.applyMapping(analysis, context);
 
     expect(analysis.answers.first.answersQuestion, isNull);

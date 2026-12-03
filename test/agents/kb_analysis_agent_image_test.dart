@@ -11,8 +11,11 @@ class _VisionFakeProvider implements LlmProvider {
   String get defaultModel => 'vision-model';
 
   @override
-  Future<String> chat(String prompt, {String? model, void Function()? onCancel}) async =>
-      '{"questions":[],"answers":[],"notes":[]}';
+  Future<String> chat(
+    String prompt, {
+    String? model,
+    void Function()? onCancel,
+  }) async => '{"questions":[],"answers":[],"notes":[]}';
 
   @override
   Future<String> chatMessages(
@@ -23,7 +26,6 @@ class _VisionFakeProvider implements LlmProvider {
     capturedMessages = messages;
     return '{"questions":[],"answers":[],"notes":[]}';
   }
-
 
   @override
   Stream<String> chatStream(
@@ -59,7 +61,10 @@ void main() {
     );
 
     expect(provider.capturedMessages, isNotNull);
-    expect(provider.capturedMessages!.length, 1); // single user message with prompt and images
+    expect(
+      provider.capturedMessages!.length,
+      1,
+    ); // single user message with prompt and images
     final userMessage = provider.capturedMessages!.single;
     expect(userMessage.images, hasLength(1));
   });

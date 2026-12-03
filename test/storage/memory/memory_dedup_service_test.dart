@@ -66,16 +66,9 @@ void main() {
     );
     storage.writeEntity('note', n.id, renderer.renderNote(n, 'agent'));
 
+    expect(await dedup.hasDuplicateNote(n.copyWith(id: 'n_0002')), isTrue);
     expect(
-      await dedup.hasDuplicateNote(
-        n.copyWith(id: 'n_0002'),
-      ),
-      isTrue,
-    );
-    expect(
-      await dedup.hasDuplicateNote(
-        n.copyWith(id: 'n_0002', text: 'Different'),
-      ),
+      await dedup.hasDuplicateNote(n.copyWith(id: 'n_0002', text: 'Different')),
       isFalse,
     );
   });

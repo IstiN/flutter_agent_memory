@@ -77,7 +77,8 @@ void main() {
   });
 
   test('merges contributors from existing area file', () {
-    final areaDir = Directory('${tmpDir.path}/areas/dev')..createSync(recursive: true);
+    final areaDir = Directory('${tmpDir.path}/areas/dev')
+      ..createSync(recursive: true);
     File('${areaDir.path}/dev.md').writeAsStringSync('''---
 type: area
 title: dev
@@ -118,7 +119,8 @@ created: 2024-01-01T00:00:00Z
   });
 
   test('merges topic links from existing area file', () {
-    final areaDir = Directory('${tmpDir.path}/areas/dev')..createSync(recursive: true);
+    final areaDir = Directory('${tmpDir.path}/areas/dev')
+      ..createSync(recursive: true);
     File('${areaDir.path}/dev.md').writeAsStringSync('''---
 type: area
 title: dev

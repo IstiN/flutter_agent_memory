@@ -39,36 +39,35 @@ TYPE=A | ID=a_1 | AUTHOR=Bob | DATE=2024-01-01T10:05:00Z | AREA=development | TO
     expect(result.answersCount, 1);
     expect(result.peopleCount, 2);
 
-    final qFiles = Directory('${tmpDir.path}/questions')
-        .listSync()
-        .whereType<File>()
-        .map((f) => f.uri.pathSegments.last)
-        .toList();
-    final aFiles = Directory('${tmpDir.path}/answers')
-        .listSync()
-        .whereType<File>()
-        .map((f) => f.uri.pathSegments.last)
-        .toList();
+    final qFiles = Directory(
+      '${tmpDir.path}/questions',
+    ).listSync().whereType<File>().map((f) => f.uri.pathSegments.last).toList();
+    final aFiles = Directory(
+      '${tmpDir.path}/answers',
+    ).listSync().whereType<File>().map((f) => f.uri.pathSegments.last).toList();
     expect(qFiles, hasLength(1));
     expect(qFiles.single, matches(r'^q_0001_[0-9a-f]{4}\.md$'));
     expect(aFiles, hasLength(1));
     expect(aFiles.single, matches(r'^a_0001_[0-9a-f]{4}\.md$'));
   });
 
-  test('regenerateStructureFromExistingFiles counts topics correctly', () async {
-    final orchestrator = KBOrchestrator(FakeLlmProvider({}));
+  test(
+    'regenerateStructureFromExistingFiles counts topics correctly',
+    () async {
+      final orchestrator = KBOrchestrator(FakeLlmProvider({}));
 
-    Directory('${tmpDir.path}/topics').createSync(recursive: true);
-    File('${tmpDir.path}/topics/dart.md').writeAsStringSync('');
-    File('${tmpDir.path}/topics/flutter.md').writeAsStringSync('');
-    File('${tmpDir.path}/topics/flutter-desc.md').writeAsStringSync('');
+      Directory('${tmpDir.path}/topics').createSync(recursive: true);
+      File('${tmpDir.path}/topics/dart.md').writeAsStringSync('');
+      File('${tmpDir.path}/topics/flutter.md').writeAsStringSync('');
+      File('${tmpDir.path}/topics/flutter-desc.md').writeAsStringSync('');
 
-    final result = await orchestrator.regenerateStructureFromExistingFiles(
-      tmpDir.path,
-      'chat',
-    );
+      final result = await orchestrator.regenerateStructureFromExistingFiles(
+        tmpDir.path,
+        'chat',
+      );
 
-    expect(result.success, isTrue);
-    expect(result.topicsCount, 2);
-  });
+      expect(result.success, isTrue);
+      expect(result.topicsCount, 2);
+    },
+  );
 }
