@@ -81,6 +81,22 @@ class KBFileParser {
     );
   }
 
+  /// Extracts the entity text for any of the three types (`question`,
+  /// `answer`, `note`); null for unknown types or unparseable content.
+  String? entityText(String type, String content) {
+    try {
+      switch (type) {
+        case 'question':
+          return parseQuestion(content).text;
+        case 'answer':
+          return parseAnswer(content).text;
+        case 'note':
+          return parseNote(content).text;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   _BaseFields _parseBaseFields(String content, String entityType) {
     final fm = parseFrontmatter(content);
     final body = extractBody(content);

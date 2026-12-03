@@ -132,7 +132,7 @@ void main() {
     );
 
     test(
-      'independent deletions from two branches merge cleanly and none are lost',
+      'independent deletions from two clones merge cleanly and none are lost',
       () async {
         final s = store(repo.path);
         final noteA = await s.addNote(text: 'Fact deleted by agent A.');
@@ -143,53 +143,83 @@ void main() {
         await gitRun(repo.path, ['add', '-A']);
         await gitRun(repo.path, ['commit', '-q', '-m', 'base']);
 
-        // Agent A deletes noteA (and consolidates: the marker is local
-        // only, so nothing it processed is lost for other clones).
-        await gitRun(repo.path, ['checkout', '-q', '-b', 'agent-a']);
-        final storeA = store(repo.path);
+        // Two agents work in SEPARATE clones (real ephemeral-runner flow).
+        final cloneBase = repo.uri.pathSegments.where((s) => s.isNotEmpty).last;
+        final wsA = '${repo.parent.path}/${cloneBase}_clone_a';
+        final wsB = '${repo.parent.path}/${cloneBase}_clone_b';
+        addTearDown(() async {
+          if (Directory(wsA).existsSync())
+            Directory(wsA).deleteSync(recursive: true);
+          if (Directory(wsB).existsSync())
+            Directory(wsB).deleteSync(recursive: true);
+        });
+        await gitRun(repo.path, ['clone', '-q', repo.path, wsA]);
+        await gitRun(repo.path, ['clone', '-q', repo.path, wsB]);
+        await gitRun(wsA, ['checkout', '-q', '-b', 'agent-a']);
+
+        // Agent A deletes noteA and consolidates: its marker is local to
+        // its clone, so nothing it processed is lost for other clones.
+        final storeA = store(wsA);
         expect(await storeA.deleteRecord(noteA.id), isTrue);
         final serviceA = MemoryDeletionService(storeA.storage);
         await serviceA.markDeletionsProcessed(
           await serviceA.unprocessedDeletions(),
         );
-        await gitRun(repo.path, ['add', '-A']);
-        await gitRun(repo.path, ['commit', '-q', '-m', 'A deletes noteA']);
+        await gitRun(wsA, ['add', '-A']);
+        final commitA = await gitRun(wsA, [
+          'commit',
+          '-q',
+          '-m',
+          'A deletes noteA',
+        ]);
+        expect(commitA.exitCode, 0, reason: commitA.stderr as String?);
+        final pushA = await gitRun(wsA, ['push', '-q', 'origin', 'agent-a']);
+        expect(pushA.exitCode, 0, reason: pushA.stderr as String?);
 
-        // Agent B works in a fresh clone of main: its local marker does not
-        // exist yet (the marker never travels through git).
-        await gitRun(repo.path, ['checkout', '-q', 'main']);
-        File('${repo.path}/.last_deletions').deleteSync();
-        final storeB = store(repo.path);
+        // Agent B's fresh clone has neither A's tombstone nor A's marker —
+        // the ledger is local and tombstone facts ride per-note files.
+        final storeB = store(wsB);
+        expect(await storeB.isDeleted(noteA.id), isFalse);
         expect(await storeB.deleteRecord(noteB.id), isTrue);
         final serviceB = MemoryDeletionService(storeB.storage);
         // B only sees its own deletion — noteA is not in its clone.
         final pendingB = await serviceB.unprocessedDeletions();
         expect(pendingB.map((d) => d.id), [noteB.id]);
         await serviceB.markDeletionsProcessed(pendingB);
-        await gitRun(repo.path, ['add', '-A']);
-        await gitRun(repo.path, ['commit', '-q', '-m', 'B deletes noteB']);
+        await gitRun(wsB, ['add', '-A']);
+        final commitB = await gitRun(wsB, [
+          'commit',
+          '-q',
+          '-m',
+          'B deletes noteB',
+        ]);
+        expect(commitB.exitCode, 0, reason: commitB.stderr as String?);
 
-        // Both branches only CREATED files (tombstone rewrite + deleted/
-        // record + local gitignored marker) — merge must be trivially clean.
-        final merge = await gitRun(repo.path, [
+        // B fetches A's branch and merges: both sides only CREATED files
+        // (tombstone rewrite + deleted/ record) — trivially clean merge.
+        final fetch = await gitRun(wsB, ['fetch', '-q', 'origin']);
+        expect(fetch.exitCode, 0, reason: fetch.stderr as String?);
+        final merge = await gitRun(wsB, [
           'merge',
           '--no-edit',
-          'agent-a',
+          'origin/agent-a',
         ]);
         expect(
           merge.exitCode,
           0,
           reason: 'stdout: ${merge.stdout}\nstderr: ${merge.stderr}',
         );
+        final status = await gitRun(wsB, ['status', '--porcelain']);
+        expect((status.stdout as String).trim(), isEmpty);
 
-        final merged = store(repo.path);
+        final merged = store(wsB);
         expect(await merged.isDeleted(noteA.id), isTrue);
         expect(await merged.isDeleted(noteB.id), isTrue);
         expect(await merged.hasDeletedText('Fact deleted by agent A.'), isTrue);
         expect(await merged.hasDeletedText('Fact deleted by agent B.'), isTrue);
-        // A's deletion still surfaces for consolidation in this clone even
+        // A's deletion still surfaces for consolidation in B's clone even
         // though B already consolidated its own — the set difference cannot
-        // lose entries across branches (the legacy seq cursor would have).
+        // lose entries across clones (the legacy seq cursor would have).
         final pending = await MemoryDeletionService(
           merged.storage,
         ).unprocessedDeletions();

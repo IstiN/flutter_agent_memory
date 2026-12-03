@@ -113,23 +113,19 @@ void main() {
       },
     );
 
-    test(
-      'handles commands with no options and nested subcommands',
-      _testNestedCommands,
-    );
+    test('handles commands with no options and nested subcommands', () {
+      final output = _testNestedCommands();
+      expect(output, contains('empty'));
+      expect(output, contains('nested'));
+      expect(output, contains('deep'));
+    });
   });
 }
 
-void _testNestedCommands() {
+String _testNestedCommands() {
   final nestedParser = ArgParser()
-    ..addCommand(
-      'empty',
-      ArgParser(),
-    )
-    ..addCommand(
-      'nested',
-      ArgParser()..addCommand('deep', ArgParser()),
-    );
+    ..addCommand('empty', ArgParser())
+    ..addCommand('nested', ArgParser()..addCommand('deep', ArgParser()));
   final rootParser = ArgParser()
     ..addCommand('empty', ArgParser())
     ..addCommand('nested', nestedParser);
@@ -154,14 +150,8 @@ void _testNestedCommands() {
   ];
 
   final buffer = StringBuffer();
-  printAgentMemoryUsage(
-    parser: rootParser,
-    commands: commands,
-    sink: buffer,
-  );
+  printAgentMemoryUsage(parser: rootParser, commands: commands, sink: buffer);
   final output = buffer.toString();
 
-  expect(output, contains('empty'));
-  expect(output, contains('nested'));
-  expect(output, contains('deep'));
+  return output;
 }

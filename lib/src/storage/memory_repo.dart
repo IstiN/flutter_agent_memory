@@ -44,6 +44,13 @@ class MemoryRepoInit {
 
   /// Derivative files excluded from git. Anything here must be
   /// rebuildable from the record files alone or be purely local state.
+  ///
+  /// `MEMORY.md` and `DELETIONS.md` are shared mutable indexes — committing
+  /// them would guarantee merge conflicts between parallel runners. They
+  /// are derived artifacts (GOAL #2607 principle 3): the mirror regenerates
+  /// them from the store on every pass, the boot import rebuilds the ledger
+  /// from the per-note `deleted/` files, and `MEMORY.md` is rebuilt by the
+  /// next consolidation — so they stay out of git entirely.
   static const derivativeFiles = <String>[
     'GRAPH.md',
     'MEMORY.revision',
@@ -52,6 +59,8 @@ class MemoryRepoInit {
     // Local consolidation progress (set-difference marker for deleted/
     // files) — each clone tracks its own; merging it would lose entries.
     '.last_deletions',
+    'MEMORY.md',
+    'DELETIONS.md',
   ];
 
   /// Merge-driver assignments for conflict-prone files.
