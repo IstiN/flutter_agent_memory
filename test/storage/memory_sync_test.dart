@@ -188,13 +188,11 @@ class _FakeBackend implements HostedMemoryBackend {
     this.records = const [],
     this.tombstones = const [],
     this.clockValue = 0,
-    this.throwOnPush = false,
   });
 
   final List<ReconcileRecord> records;
   final List<MemoryDeletion> tombstones;
   final int clockValue;
-  final bool throwOnPush;
   final List<MemoryOp> pushed = [];
 
   @override
@@ -206,7 +204,6 @@ class _FakeBackend implements HostedMemoryBackend {
 
   @override
   Future<void> pushOps(List<MemoryOp> ops) async {
-    if (throwOnPush) throw Exception('backend offline');
     pushed.addAll(ops);
   }
 

@@ -334,9 +334,12 @@ class MemoryRecoveryReport {
         'commits $commitsScanned, paths $pathsSeen';
   }
 
+  /// Full JSON document (the AC9 audit artifact: every skip carries
+  /// id/path/reason/detail).
+  String toJsonString() => const JsonEncoder.withIndent('  ').convert(toJson());
+
   @override
-  String toString() =>
-      '$summary\n${const JsonEncoder.withIndent('  ').convert(toJson())}';
+  String toString() => toJsonString();
 }
 
 class _PathHistory {

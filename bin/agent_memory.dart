@@ -222,6 +222,8 @@ Future<void> _memory(ArgResults args) async {
       await _memoryInitGit(sub);
     case 'gc':
       await _memoryGc(sub);
+    case 'recover':
+      await _memoryRecover(sub);
   }
 }
 
@@ -254,6 +256,35 @@ Future<void> _memoryGraph(ArgResults args) async {
   final store = KBMemoryStore.file(outputPath, source: 'agent');
   await store.buildGraph();
   stdout.writeln('Regenerated $outputPath/GRAPH.md');
+}
+
+/// GOAL #2607: recovery of legacy memory notes from git history — CLI glue
+/// over [MemoryHistoryRecovery]; prints the restored/skipped report
+/// (human-readable, or full JSON with --json for the AC9 audit).
+Future<void> _memoryRecover(ArgResults args) async {
+  final outputPath = args['output'] as String;
+  final parent = Directory(outputPath).parent.path;
+  final repoPath =
+      (args['repo'] as String?) ??
+      (parent == '.' ? Directory.current.path : parent);
+  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final recovery = MemoryHistoryRecovery(store.storage, repoDir: repoPath);
+  final report = await recovery.recover(dryRun: args['dry-run'] as bool);
+  if (args['json'] as bool) {
+    stdout.writeln(report.toJsonString());
+  } else {
+    stdout.writeln(report.summary());
+    for (final r in report.restored) {
+      stdout.writeln('  + ${r.id} (${r.date}) from ${r.path}');
+    }
+    for (final skip in report.skipped) {
+      stdout.writeln(
+        '  - ${skip.id ?? '?'} from ${skip.path}: ${skip.reason}'
+        '${skip.detail == null ? '' : ' — ${skip.detail}'}',
+      );
+    }
+    if (args['dry-run'] as bool) stdout.writeln('(dry run — nothing written)');
+  }
 }
 
 Future<void> _memoryGc(ArgResults args) async {
