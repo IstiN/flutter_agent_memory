@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5
+
+- **CLI fix:** `agent_memory memory recover` was registered but never
+  dispatched — a silent no-op (rc=0, zero output). The dispatch case and
+  handler are restored (human report + `--json` AC9 audit document) and
+  covered by process-level tests against a fixture git repo.
+
 ## 0.2.4
 
 - **Git file layer (`MemoryFileMirror`).** The store projects into a plain
