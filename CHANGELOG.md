@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+- **Retrieval (issue #7, owner feedback point 1).** New additive
+  `store.search(query, {limit, type, tags, includeSensitive})` →
+  `List<MemorySearchHit{record, score, kind}>` — `id` on every hit,
+  `MemoryMatchKind{exact, token, lemma, alias, bm25, semantic}`.
+  - Local normalization: RU light stemming + EN Porter-lite
+    (`memory_text_normalizer.dart`), conservative (no token below 3 chars).
+  - `MemoryAliases`: deterministic word/phrase alias table (no LLM) —
+    «как меня зовут» / «what is my name» resolve to canonical
+    `имя`/`name` tokens; symmetric expansion (query and documents).
+  - BM25 (k1=1.2, b=0.75) over text + tags + topics + area, boosted by
+    importance, memory level and recency; deterministic tie-break by id.
+  - `includeSensitive` filter (sensitive records excluded when false).
+  - `KBSearchEngine` untouched — the new API is the preferred entry.
+
 ## 0.2.6
 
 - **Write contract for agent UX (issue #6, owner feedback).**
