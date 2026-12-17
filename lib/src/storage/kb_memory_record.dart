@@ -13,6 +13,10 @@ class MemoryRecord {
   final String? lastAccessedAt;
   final double importance;
 
+  /// Sensitive marking (GOAL #2607 owner feedback): true when the record
+  /// carries the `sensitive: true` flag or the interim `sensitive` tag.
+  final bool sensitive;
+
   const MemoryRecord({
     required this.entityType,
     required this.path,
@@ -22,6 +26,7 @@ class MemoryRecord {
     this.accessCount = 0,
     this.lastAccessedAt,
     this.importance = 0.5,
+    this.sensitive = false,
   });
 
   String get id => question?.id ?? answer?.id ?? note?.id ?? '';

@@ -17,6 +17,8 @@ export 'memory/memory_revision_service.dart';
 export 'memory_deletion_service.dart';
 export 'memory_file_mirror.dart';
 export 'memory_clock.dart';
+export 'memory_capabilities.dart';
+export 'memory_write_result.dart';
 export 'memory_history_recovery.dart';
 export 'memory_reconcile.dart';
 export 'memory_revisit.dart';

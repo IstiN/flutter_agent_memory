@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.6
+
+- **Write contract for agent UX (issue #6, owner feedback).**
+  - `MemoryWriteResult { record, created, matchedBy }` + `rememberNote/
+    rememberAnswer/rememberQuestion`: upsert semantics — identical
+    normalized text returns the EXISTING record with `created=false`
+    (previously the capture guard returned an unwritten record with a
+    fresh id, indistinguishable from a real add); tombstone-blocked
+    writes report `matchedBy: 'tombstone'`.
+  - `previewNote(...)`: dry-run that returns exactly what would be
+    stored (enrichment included) with zero writes.
+  - `findDuplicate(text)` and `mergeRecords(keepId, dropIds,
+    {mergeTags, mergeRelations, appendText})`: dropped ids are tombstoned
+    through the ordinary (recoverable) deletion flow.
+  - **Sensitive marking**: `sensitive: true` frontmatter flag,
+    `sensitive:` parameter on add*/remember*/updateRecord (preserved
+    across updates), `MemoryRecord.sensitive`, `list(sensitive: true|false)`;
+    the interim `sensitive` free tag also matches (0.2.5 harness compat).
+  - `MemoryCapabilities` feature flags (`version: 0.2.6`).
+  - The 0.2.6 surface lives in `kb_memory_store_ux.dart` (part-file
+    extensions) so the store class stays within its size gates;
+    `updateRecord` now awaits the type-specific update before re-applying
+    the sensitivity flag (the flag lives in raw frontmatter and is
+    re-applied after every re-render).
+
 ## 0.2.5
 
 - **CLI fix:** `agent_memory memory recover` was registered but never

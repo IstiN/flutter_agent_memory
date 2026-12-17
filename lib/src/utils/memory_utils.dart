@@ -55,3 +55,44 @@ String? frontmatterField(String content, String key) {
   final value = raw.replaceAll('"', '').replaceAll("'", '');
   return value.isEmpty ? null : value;
 }
+
+/// True when a record's content carries the sensitive marker: the
+/// first-class frontmatter flag (`sensitive: true`) or the interim
+/// `sensitive` tag used by harness versions before the flag existed.
+bool isSensitiveContent(String content) {
+  if (frontmatterField(content, 'sensitive')?.toLowerCase() == 'true') {
+    return true;
+  }
+  // The interim convention: a free tag `sensitive` (0.2.5 harness).
+  final tagsLine = RegExp(
+    r'^tags:[ \t]*\[(.*)\]',
+    multiLine: true,
+  ).firstMatch(content)?.group(1);
+  if (tagsLine == null) return false;
+  return tagsLine
+      .split(',')
+      .map((t) => t.trim().replaceAll('"', '').replaceAll("'", ''))
+      .any((t) => t.toLowerCase() == 'sensitive');
+}
+
+/// Returns [content] with the `sensitive:` frontmatter flag set or removed.
+/// Pure string transform, deterministic (same shape as [MemoryClock.withRev]).
+String withSensitiveFlag(String content, bool sensitive) {
+  final match = RegExp(
+    r'^sensitive:[ \t]*\w+[ \t]*$',
+    multiLine: true,
+  ).firstMatch(content);
+  if (!sensitive) {
+    if (match == null) return content;
+    return content
+        .replaceRange(match.start, match.end, '')
+        .replaceFirst(RegExp(r'\n\n\n'), '\n\n');
+  }
+  if (match != null) return content;
+  final lines = content.split('\n');
+  if (lines.isNotEmpty && lines.first.trim() == '---') {
+    lines.insert(1, 'sensitive: true');
+    return lines.join('\n');
+  }
+  return '---\nsensitive: true\n---\n\n$content';
+}

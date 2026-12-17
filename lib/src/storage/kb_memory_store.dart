@@ -39,9 +39,11 @@ import 'memory/memory_revision_service.dart';
 import 'memory_clock.dart';
 import 'memory_deletion_service.dart';
 import 'memory_sync.dart';
+import 'memory_write_result.dart';
 import '../overview/memory_overview.dart';
 
 part 'kb_memory_store_helpers.dart';
+part 'kb_memory_store_ux.dart';
 
 /// Agent memory store backed by a pluggable [KbStorage] backend.
 ///
@@ -136,6 +138,8 @@ class KBMemoryStore {
     List<String>? tags,
     String? answeredBy,
     double importance = 0.5,
+    bool sensitive = false,
+    bool dryRun = false,
   }) async {
     final context = await storage.loadContext();
     final prepared = await _prepareAdd(
@@ -182,6 +186,8 @@ class KBMemoryStore {
     String? answersQuestion,
     double quality = 0.8,
     double importance = 0.5,
+    bool sensitive = false,
+    bool dryRun = false,
   }) async {
     final context = await storage.loadContext();
     final prepared = await _prepareAdd(
@@ -209,14 +215,17 @@ class KBMemoryStore {
     );
 
     if (deduplicateOnCapture && await _dedup.hasDuplicateAnswer(answer.text)) {
-      return _toRecord(answer: answer);
+      return _toRecord(answer: answer, sensitive: sensitive);
     }
     if (respectTombstones && await _deletions.hasDeletedText(answer.text)) {
-      return _toRecord(answer: answer);
+      return _toRecord(answer: answer, sensitive: sensitive);
     }
 
-    await _writeAnswer(answer);
-    return _toRecord(answer: answer);
+    if (!dryRun) {
+      await _writeAnswer(answer);
+      if (sensitive) await _markSensitive('answer', answer.id);
+    }
+    return _toRecord(answer: answer, sensitive: sensitive);
   }
 
   /// Adds a new note to the memory store.
@@ -233,6 +242,8 @@ class KBMemoryStore {
     String? validUntil,
     int? level,
     List<Relation>? relations,
+    bool sensitive = false,
+    bool dryRun = false,
   }) async {
     final context = await storage.loadContext();
     final prepared = await _prepareAdd(
@@ -263,14 +274,17 @@ class KBMemoryStore {
     );
 
     if (deduplicateOnCapture && await _dedup.hasDuplicateNote(note)) {
-      return _toRecord(note: note);
+      return _toRecord(note: note, sensitive: sensitive);
     }
     if (respectTombstones && await _deletions.hasDeletedText(note.text)) {
-      return _toRecord(note: note);
+      return _toRecord(note: note, sensitive: sensitive);
     }
 
-    await _writeNote(note);
-    return _toRecord(note: note);
+    if (!dryRun) {
+      await _writeNote(note);
+      if (sensitive) await _markSensitive('note', note.id);
+    }
+    return _toRecord(note: note, sensitive: sensitive);
   }
 
   /// Deletes a record by id.
@@ -313,9 +327,6 @@ class KBMemoryStore {
     );
   }
 
-  /// The store's logical clock (Lamport): every write stamps `rev: N`.
-  MemoryClock get clock => _clock;
-
   /// True when [id] was deleted through [deleteRecord]/[deleteRecordByText].
   Future<bool> isDeleted(String id) => _deletions.isDeleted(id);
 
@@ -344,11 +355,12 @@ class KBMemoryStore {
     String? validUntil,
     int? level,
     List<Relation>? relations,
+    bool? sensitive,
   }) async {
     final record = await findById(id);
     if (record == null) throw ArgumentError('Record not found: $id');
 
-    return switch (record.entityType) {
+    final updated = await (switch (record.entityType) {
       'question' => _updateQuestion(
         record.question!,
         text: text,
@@ -375,7 +387,15 @@ class KBMemoryStore {
       _ => throw UnsupportedError(
         'Unsupported entity type: ${record.entityType}',
       ),
-    };
+    });
+    // The flag lives in raw frontmatter, and re-rendering the entity from
+    // the model drops unknown lines — re-apply it after every update
+    // (no-op when the content already matches). An explicit [sensitive]
+    // wins; otherwise the record's current marking is preserved.
+    final want = sensitive ?? record.sensitive;
+    await _applySensitiveFlag(record.entityType, id, want);
+    final fresh = await findById(id);
+    return fresh ?? updated;
   }
 
   Future<MemoryRecord> _updateQuestion(
@@ -541,6 +561,7 @@ class KBMemoryStore {
     String sortBy = 'lastAccessed',
     int? limit,
     DateTime? asOf,
+    bool? sensitive,
   }) async {
     final records = <MemoryRecord>[];
     final types = type != null
@@ -550,7 +571,9 @@ class KBMemoryStore {
     for (final t in types) {
       for (final id in await storage.listEntityIds(t)) {
         final record = await _loadRecord(t, id, tags: tags, asOf: asOf);
-        if (record != null) records.add(record);
+        if (record == null) continue;
+        if (sensitive != null && record.sensitive != sensitive) continue;
+        records.add(record);
       }
     }
 
@@ -636,19 +659,24 @@ class KBMemoryStore {
     switch (type) {
       case 'question':
         final q = _parser.parseQuestion(content);
-        return _toRecord(question: q);
+        return _toRecord(question: q, sensitive: isSensitiveContent(content));
       case 'answer':
         final a = _parser.parseAnswer(content);
-        return _toRecord(answer: a);
+        return _toRecord(answer: a, sensitive: isSensitiveContent(content));
       case 'note':
         final n = _parser.parseNote(content);
-        return _toRecord(note: n);
+        return _toRecord(note: n, sensitive: isSensitiveContent(content));
       default:
         throw FormatException('Unknown record type: $type');
     }
   }
 
-  MemoryRecord _toRecord({Question? question, Answer? answer, Note? note}) {
+  MemoryRecord _toRecord({
+    Question? question,
+    Answer? answer,
+    Note? note,
+    bool sensitive = false,
+  }) {
     if (question != null) {
       return MemoryRecord(
         entityType: 'question',
@@ -657,6 +685,7 @@ class KBMemoryStore {
         accessCount: question.accessCount,
         lastAccessedAt: question.lastAccessedAt,
         importance: question.importance,
+        sensitive: sensitive,
       );
     }
     if (answer != null) {
@@ -667,6 +696,7 @@ class KBMemoryStore {
         accessCount: answer.accessCount,
         lastAccessedAt: answer.lastAccessedAt,
         importance: answer.importance,
+        sensitive: sensitive,
       );
     }
     if (note != null) {
@@ -677,34 +707,11 @@ class KBMemoryStore {
         accessCount: note.accessCount,
         lastAccessedAt: note.lastAccessedAt,
         importance: note.importance,
+        sensitive: sensitive,
       );
     }
     throw ArgumentError('At least one entity must be provided');
   }
-
-  /// Persists an entity and write-through-enqueues the sync op (E1): the
-  /// journal append happens immediately after the store write, so a crash
-  /// between them is impossible and the offline queue never misses a write.
-  Future<void> _writeSynced(String type, String id, String content) async {
-    final rev = await _clock.tick();
-    await storage.writeEntity(type, id, MemoryClock.withRev(content, rev));
-    await _journal.appendStoreWrite(
-      op: 'upsert',
-      type: type,
-      id: id,
-      content: MemoryClock.withRev(content, rev),
-      rev: rev,
-    );
-  }
-
-  Future<void> _writeQuestion(Question q) =>
-      _writeSynced('question', q.id, _renderer.renderQuestion(q, source));
-
-  Future<void> _writeAnswer(Answer a) =>
-      _writeSynced('answer', a.id, _renderer.renderAnswer(a, source));
-
-  Future<void> _writeNote(Note n) =>
-      _writeSynced('note', n.id, _renderer.renderNote(n, source));
 
   String? _typeFromId(String id) => typeFromId(id);
 
