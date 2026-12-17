@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- **Fix:** `MemoryCapabilities.version` is the package version now and
+  reflects the release (`0.3.1`), not the old write-contract number; the
+  `search` and `aliases` capability flags were added. A test enforces
+  `MemoryCapabilities.version == pubspec.yaml version`, so the flags can
+  never lag a release again.
+
 ## 0.3.0
 
 - **Retrieval (issue #7, owner feedback point 1).** New additive
