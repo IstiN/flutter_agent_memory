@@ -119,7 +119,7 @@
       "gate": "duplication",
       "file": "lib/src/client/memory_http_client.dart",
       "line": 83,
-      "message": "6.53% duplicated lines > 1.0%"
+      "message": "6.32% duplicated lines > 1.0%"
     },
     {
       "gate": "duplication",
@@ -144,18 +144,6 @@
       "file": "lib/src/overview/memory_overview.dart",
       "line": 87,
       "message": "1.32% duplicated lines > 1.0%"
-    },
-    {
-      "gate": "duplication",
-      "file": "lib/src/search/memory_hybrid_search.dart",
-      "line": 86,
-      "message": "4.50% duplicated lines > 1.0%"
-    },
-    {
-      "gate": "duplication",
-      "file": "lib/src/search/memory_search.dart",
-      "line": 113,
-      "message": "2.81% duplicated lines > 1.0%"
     },
     {
       "gate": "duplication",
@@ -1222,61 +1210,7 @@
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 126,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 130,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 144,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 157,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 161,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 169,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 181,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 187,
-      "message": "literal POST repeats 8 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 133,
-      "message": "literal text repeats 5 times — extract a named constant"
-    },
-    {
-      "gate": "magic_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 163,
+      "line": 154,
       "message": "literal text repeats 5 times — extract a named constant"
     },
     {
@@ -1288,79 +1222,85 @@
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 220,
+      "line": 203,
       "message": "literal text repeats 5 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 319,
+      "line": 231,
       "message": "literal text repeats 5 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 137,
+      "line": 330,
+      "message": "literal text repeats 5 times — extract a named constant"
+    },
+    {
+      "gate": "magic_constants",
+      "file": "lib/src/server/memory_server.dart",
+      "line": 158,
       "message": "literal tags repeats 5 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 148,
+      "line": 169,
       "message": "literal tags repeats 5 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 224,
+      "line": 235,
       "message": "literal tags repeats 5 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 270,
+      "line": 281,
       "message": "literal tags repeats 5 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 320,
+      "line": 331,
       "message": "literal tags repeats 5 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 138,
+      "line": 159,
       "message": "literal importance repeats 3 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 225,
+      "line": 236,
       "message": "literal importance repeats 3 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 321,
+      "line": 332,
       "message": "literal importance repeats 3 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 274,
+      "line": 285,
       "message": "literal lexical repeats 3 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 275,
+      "line": 286,
       "message": "literal lexical repeats 3 times — extract a named constant"
     },
     {
       "gate": "magic_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 296,
+      "line": 307,
       "message": "literal lexical repeats 3 times — extract a named constant"
     },
     {
@@ -2032,7 +1972,7 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 275,
+      "line": 286,
       "message": "literal 'none' repeats in 4 files (5 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2158,13 +2098,13 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 134,
+      "line": 155,
       "message": "literal 'agent' repeats in 6 files (29 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 221,
+      "line": 232,
       "message": "literal 'agent' repeats in 6 files (29 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2302,31 +2242,31 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 137,
+      "line": 158,
       "message": "literal 'tags' repeats in 4 files (12 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 148,
+      "line": 169,
       "message": "literal 'tags' repeats in 4 files (12 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 224,
+      "line": 235,
       "message": "literal 'tags' repeats in 4 files (12 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 270,
+      "line": 281,
       "message": "literal 'tags' repeats in 4 files (12 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 320,
+      "line": 331,
       "message": "literal 'tags' repeats in 4 files (12 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2386,13 +2326,13 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 147,
+      "line": 168,
       "message": "literal 'type' repeats in 4 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 269,
+      "line": 280,
       "message": "literal 'type' repeats in 4 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2422,19 +2362,19 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 138,
+      "line": 159,
       "message": "literal 'importance' repeats in 3 files (6 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 225,
+      "line": 236,
       "message": "literal 'importance' repeats in 3 files (6 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 321,
+      "line": 332,
       "message": "literal 'importance' repeats in 3 files (6 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2452,13 +2392,13 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 134,
+      "line": 155,
       "message": "literal 'author' repeats in 5 files (8 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 221,
+      "line": 232,
       "message": "literal 'author' repeats in 5 files (8 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2506,13 +2446,13 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 135,
+      "line": 156,
       "message": "literal 'area' repeats in 6 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 222,
+      "line": 233,
       "message": "literal 'area' repeats in 6 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2560,13 +2500,13 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 136,
+      "line": 157,
       "message": "literal 'topics' repeats in 7 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 223,
+      "line": 234,
       "message": "literal 'topics' repeats in 7 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2674,13 +2614,13 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 219,
+      "line": 230,
       "message": "literal 'note' repeats in 19 files (48 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 228,
+      "line": 239,
       "message": "literal 'note' repeats in 19 files (48 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -2962,7 +2902,7 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 237,
+      "line": 248,
       "message": "literal 'answer' repeats in 18 files (39 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -3196,7 +3136,7 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 247,
+      "line": 258,
       "message": "literal 'question' repeats in 18 files (37 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -3359,61 +3299,19 @@
       "gate": "scattered_constants",
       "file": "lib/src/client/memory_http_client.dart",
       "line": 295,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
+      "message": "literal 'POST' repeats in 3 files (3 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 126,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
-    },
-    {
-      "gate": "scattered_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 130,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
-    },
-    {
-      "gate": "scattered_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 144,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
-    },
-    {
-      "gate": "scattered_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 157,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
-    },
-    {
-      "gate": "scattered_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 161,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
-    },
-    {
-      "gate": "scattered_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 169,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
-    },
-    {
-      "gate": "scattered_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 181,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
-    },
-    {
-      "gate": "scattered_constants",
-      "file": "lib/src/server/memory_server.dart",
-      "line": 187,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
+      "line": 125,
+      "message": "literal 'POST' repeats in 3 files (3 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
       "file": "lib/src/storage/http_kb_storage.dart",
       "line": 40,
-      "message": "literal 'POST' repeats in 3 files (10 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
+      "message": "literal 'POST' repeats in 3 files (3 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
       "gate": "scattered_constants",
@@ -3610,7 +3508,7 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 243,
+      "line": 254,
       "message": "literal 'answersQuestion' repeats in 4 files (4 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
@@ -3634,7 +3532,7 @@
     {
       "gate": "scattered_constants",
       "file": "lib/src/server/memory_server.dart",
-      "line": 253,
+      "line": 264,
       "message": "literal 'answeredBy' repeats in 3 files (3 occurrences) — extract a shared constant and reference it from every site; verify all occurrences mean the same thing first"
     },
     {
