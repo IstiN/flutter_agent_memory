@@ -130,18 +130,31 @@ jobs:
           "TARGET_ARCH=$targetArch" >> $env:GITHUB_ENV
           "EXT=.exe" >> $env:GITHUB_ENV
 
-      - name: Compile native binary
+      - name: Build native binaries (dart build cli bundle, native assets)
         shell: bash
         run: |
           mkdir -p build
-          output="build/agent_memory-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}${{ env.EXT }}"
-          dart compile exe bin/agent_memory.dart -o "$output"
+          suffix="${{ matrix.target_os }}-${{ env.TARGET_ARCH }}"
+          dart build cli -t bin/agent_memory.dart -o "build/agent_memory-$suffix"
+          dart build cli -t bin/memory_server.dart -o "build/memory_server-$suffix"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            powershell -NoProfile -Command "Compress-Archive -Path 'build/agent_memory-$suffix/bundle/*' -DestinationPath 'build/agent_memory-$suffix.zip' -Force"
+            powershell -NoProfile -Command "Compress-Archive -Path 'build/memory_server-$suffix/bundle/*' -DestinationPath 'build/memory_server-$suffix.zip' -Force"
+          else
+            tar -czf "build/agent_memory-$suffix.tar.gz" -C "build/agent_memory-$suffix/bundle" .
+            tar -czf "build/memory_server-$suffix.tar.gz" -C "build/memory_server-$suffix/bundle" .
+          fi
+          ls -lh build/
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v7
         with:
           name: agent_memory-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}
-          path: build/agent_memory-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}*
+          path: |
+            build/agent_memory-*.tar.gz
+            build/agent_memory-*.zip
+            build/memory_server-*.tar.gz
+            build/memory_server-*.zip
           if-no-files-found: error
 
   package-installers:
