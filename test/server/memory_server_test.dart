@@ -162,6 +162,22 @@ void main() {
     }
   });
 
+  test('question and answer records round-trip over HTTP (codecs)', () async {
+    final q = await client.rememberQuestion('Как починить?', tags: ['q']);
+    final a = await client.rememberAnswer(
+      'Вот так.',
+      answersQuestion: q.record.id,
+    );
+    expect(q.record.entityType, 'question');
+    expect(a.record.entityType, 'answer');
+    final all = await client.list();
+    expect(all.map((r) => r.entityType).toSet(), {'question', 'answer'});
+    final byId = await client.findById(q.record.id);
+    expect(byId?.text, 'Как починить?');
+    final hits = await client.search('починить');
+    expect(hits, isNotEmpty);
+  });
+
   test('CORS preflight answers OPTIONS with allow headers', () async {
     final http = HttpClient();
     try {

@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
@@ -45,8 +47,15 @@ jobs:
       - name: Quality gates (baseline ratchet - recorded debt, new violations fail)
         run: crap4dart check --all --baseline
 
-      - name: CRAP analysis
-        run: crap4dart analyze
+      - name: CRAP analysis (ratchet on changed lines)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+            git fetch --no-tags origin "${{ github.base_ref }}" || true
+            crap4dart analyze --diff-base "$BASE"
+          else
+            crap4dart analyze --diff-base "HEAD~1"
+          fi
 
   test-installer:
     name: Test installer script

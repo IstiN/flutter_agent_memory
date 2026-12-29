@@ -305,27 +305,13 @@ class MemoryHttpClient {
       'content-type': 'application/json',
       if (token != null && token!.isNotEmpty) 'authorization': 'Bearer $token',
     };
-    final response = switch (method) {
-      'GET' => await _http.get(uri, headers: headers).timeout(timeout),
-      'PATCH' =>
-        await _http
-            .patch(uri, headers: headers, body: jsonEncode(body))
-            .timeout(timeout),
-      'DELETE' => await _http.delete(uri, headers: headers).timeout(timeout),
-      _ =>
-        await _http
-            .post(uri, headers: headers, body: jsonEncode(body ?? const {}))
-            .timeout(timeout),
-    };
-    final text = utf8.decode(response.bodyBytes);
-    Map<String, dynamic> json;
-    try {
-      json = text.isEmpty
-          ? <String, dynamic>{}
-          : Map<String, dynamic>.from(jsonDecode(text) as Map);
-    } on Object {
-      json = {'error': text};
-    }
+    final response = await _call(
+      method,
+      uri,
+      headers,
+      jsonEncode(body ?? const {}),
+    );
+    final json = _decodeBody(response);
     if (response.statusCode >= 400) {
       throw MemoryHttpException(
         response.statusCode,
@@ -333,5 +319,30 @@ class MemoryHttpClient {
       );
     }
     return json;
+  }
+
+  Future<http.Response> _call(
+    String method,
+    Uri uri,
+    Map<String, String> headers,
+    String body,
+  ) {
+    final future = switch (method) {
+      'GET' => _http.get(uri, headers: headers),
+      'PATCH' => _http.patch(uri, headers: headers, body: body),
+      'DELETE' => _http.delete(uri, headers: headers),
+      _ => _http.post(uri, headers: headers, body: body),
+    };
+    return future.timeout(timeout);
+  }
+
+  Map<String, dynamic> _decodeBody(http.Response response) {
+    final text = utf8.decode(response.bodyBytes);
+    if (text.isEmpty) return <String, dynamic>{};
+    try {
+      return Map<String, dynamic>.from(jsonDecode(text) as Map);
+    } on Object {
+      return {'error': text};
+    }
   }
 }

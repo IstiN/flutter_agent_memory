@@ -122,96 +122,107 @@ class MemoryServer {
     HttpResponse response,
     String path,
   ) async {
-    final method = request.method;
-    if (method == 'POST' && path == '/v1/remember') {
-      await _remember(request, response);
-      return;
+    if (request.method == 'POST') {
+      final handler = _postRoutes[path];
+      if (handler != null) return handler(request, response);
     }
-    if (method == 'POST' && path == '/v1/preview') {
-      final body = await _body(request);
-      final result = await store.previewNote(
-        _str(body, 'text'),
-        author: _optStr(body, 'author') ?? 'agent',
-        area: _optStr(body, 'area'),
-        topics: _strList(body, 'topics'),
-        tags: _strList(body, 'tags'),
-        importance: _double(body, 'importance') ?? 0.5,
-        sensitive: body['sensitive'] as bool? ?? false,
-      );
-      await _json(response, memoryWriteResultToJson(result));
-      return;
-    }
-    if (method == 'POST' && path == '/v1/list') {
-      final body = await _body(request);
-      final records = await store.list(
-        type: _optStr(body, 'type'),
-        tags: _strList(body, 'tags'),
-        limit: _int(body, 'limit'),
-        sensitive: body['sensitive'] as bool?,
-      );
-      await _json(response, {
-        'records': [for (final r in records) memoryRecordToJson(r)],
-      });
-      return;
-    }
-    if (method == 'POST' && path == '/v1/search') {
-      await _search(request, response);
-      return;
-    }
-    if (method == 'POST' && path == '/v1/find-duplicate') {
-      final body = await _body(request);
-      final record = await store.findDuplicate(_str(body, 'text'));
-      await _json(response, {
-        'record': record == null ? null : memoryRecordToJson(record),
-      });
-      return;
-    }
-    if (method == 'POST' && path == '/v1/merge') {
-      final body = await _body(request);
-      final record = await store.mergeRecords(
-        _str(body, 'keepId'),
-        _strList(body, 'dropIds') ?? const [],
-        mergeTags: body['mergeTags'] as bool? ?? true,
-        mergeRelations: body['mergeRelations'] as bool? ?? true,
-        appendText: body['appendText'] as bool? ?? false,
-      );
-      await _json(response, {'record': memoryRecordToJson(record)});
-      return;
-    }
-    if (method == 'POST' && path == '/v1/delete-by-text') {
-      final body = await _body(request);
-      final result = await store.deleteRecordByText(_str(body, 'text'));
-      await _json(response, {'deletedIds': result.deletedIds});
-      return;
-    }
-    if (method == 'POST' && path == '/v1/reindex') {
-      final index = embeddings;
-      if (index == null) {
-        throw const _HttpError(
-          HttpStatus.conflict,
-          'embeddings are not configured on this server',
-        );
-      }
-      final body = await _body(request);
-      final report = await index.indexAll(
-        rebuild: body['rebuild'] as bool? ?? false,
-      );
-      await _json(response, {
-        'total': report.total,
-        'embedded': report.embedded,
-        'skipped': report.skipped,
-        'elapsedMs': report.elapsed.inMilliseconds,
-        'msPerNote': report.msPerNote,
-      });
-      return;
-    }
-    // /v1/record/<id>: GET, PATCH, DELETE
     if (path.startsWith('/v1/record/')) {
       final id = Uri.decodeComponent(path.substring('/v1/record/'.length));
-      await _recordRoute(request, response, method, id);
-      return;
+      return _recordRoute(request, response, request.method, id);
     }
-    throw _HttpError(HttpStatus.notFound, 'no route for $method $path');
+    throw _HttpError(
+      HttpStatus.notFound,
+      'no route for ${request.method} $path',
+    );
+  }
+
+  Map<String, Future<void> Function(HttpRequest, HttpResponse)>
+  get _postRoutes => {
+    '/v1/remember': _remember,
+    '/v1/preview': _preview,
+    '/v1/list': _list,
+    '/v1/search': _search,
+    '/v1/find-duplicate': _findDuplicate,
+    '/v1/merge': _merge,
+    '/v1/delete-by-text': _deleteByText,
+    '/v1/reindex': _reindex,
+  };
+
+  Future<void> _preview(HttpRequest request, HttpResponse response) async {
+    final body = await _body(request);
+    final result = await store.previewNote(
+      _str(body, 'text'),
+      author: _optStr(body, 'author') ?? 'agent',
+      area: _optStr(body, 'area'),
+      topics: _strList(body, 'topics'),
+      tags: _strList(body, 'tags'),
+      importance: _double(body, 'importance') ?? 0.5,
+      sensitive: body['sensitive'] as bool? ?? false,
+    );
+    await _json(response, memoryWriteResultToJson(result));
+  }
+
+  Future<void> _list(HttpRequest request, HttpResponse response) async {
+    final body = await _body(request);
+    final records = await store.list(
+      type: _optStr(body, 'type'),
+      tags: _strList(body, 'tags'),
+      limit: _int(body, 'limit'),
+      sensitive: body['sensitive'] as bool?,
+    );
+    await _json(response, {
+      'records': [for (final r in records) memoryRecordToJson(r)],
+    });
+  }
+
+  Future<void> _findDuplicate(
+    HttpRequest request,
+    HttpResponse response,
+  ) async {
+    final body = await _body(request);
+    final record = await store.findDuplicate(_str(body, 'text'));
+    await _json(response, {
+      'record': record == null ? null : memoryRecordToJson(record),
+    });
+  }
+
+  Future<void> _merge(HttpRequest request, HttpResponse response) async {
+    final body = await _body(request);
+    final record = await store.mergeRecords(
+      _str(body, 'keepId'),
+      _strList(body, 'dropIds') ?? const [],
+      mergeTags: body['mergeTags'] as bool? ?? true,
+      mergeRelations: body['mergeRelations'] as bool? ?? true,
+      appendText: body['appendText'] as bool? ?? false,
+    );
+    await _json(response, {'record': memoryRecordToJson(record)});
+  }
+
+  Future<void> _deleteByText(HttpRequest request, HttpResponse response) async {
+    final body = await _body(request);
+    final result = await store.deleteRecordByText(_str(body, 'text'));
+    await _json(response, {'deletedIds': result.deletedIds});
+  }
+
+  Future<void> _reindex(HttpRequest request, HttpResponse response) async {
+    final index = embeddings;
+    if (index == null) {
+      throw const _HttpError(
+        HttpStatus.conflict,
+        'embeddings are not configured on this server',
+      );
+    }
+    final body = await _body(request);
+    final report = await index.indexAll(
+      rebuild: body['rebuild'] as bool? ?? false,
+    );
+    await _json(response, {
+      'total': report.total,
+      'embedded': report.embedded,
+      'skipped': report.skipped,
+      'elapsedMs': report.elapsed.inMilliseconds,
+      'msPerNote': report.msPerNote,
+    });
   }
 
   Future<void> _remember(HttpRequest request, HttpResponse response) async {

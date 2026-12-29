@@ -50,16 +50,40 @@ class MemoryHybridSearch {
     final index = _index;
     if (index == null) return lexical;
 
-    final queryVector = await index.provider.embedQuery(query);
-    final vectorHits = await index.nearest(queryVector, limit: limit * 3);
+    final vectorHits = await _vectorHits(index, query, limit * 3);
     if (vectorHits.isEmpty) return lexical;
 
+    final byId = await _recordsById(type, tags, includeSensitive);
+    return _fuse(lexical, vectorHits, byId, limit);
+  }
+
+  Future<List<MemoryVectorHit>> _vectorHits(
+    MemoryEmbeddingIndex index,
+    String query,
+    int limit,
+  ) async {
+    final queryVector = await index.provider.embedQuery(query);
+    return index.nearest(queryVector, limit: limit);
+  }
+
+  Future<Map<String, MemoryRecord>> _recordsById(
+    String? type,
+    List<String>? tags,
+    bool includeSensitive,
+  ) async {
     var records = await store.list(type: type, tags: tags);
     if (!includeSensitive) {
       records = records.where((r) => !r.sensitive).toList();
     }
-    final byId = {for (final r in records) r.id: r};
+    return {for (final r in records) r.id: r};
+  }
 
+  List<MemorySearchHit> _fuse(
+    List<MemorySearchHit> lexical,
+    List<MemoryVectorHit> vectorHits,
+    Map<String, MemoryRecord> byId,
+    int limit,
+  ) {
     final fused = <String, _Fused>{};
     for (var i = 0; i < lexical.length; i++) {
       final hit = lexical[i];
@@ -82,17 +106,18 @@ class MemoryHybridSearch {
           );
     }
 
-    final ranked = fused.values.toList()
-      ..sort((a, b) {
-        final byScore = b.score.compareTo(a.score);
-        if (byScore != 0) return byScore;
-        return a.record.id.compareTo(b.record.id);
-      });
+    final ranked = fused.values.toList()..sort(_byScoreDesc);
     final top = ranked.length > limit ? ranked.sublist(0, limit) : ranked;
     return [
       for (final f in top)
         MemorySearchHit(record: f.record, score: f.score, kind: f.kind),
     ];
+  }
+
+  static int _byScoreDesc(_Fused a, _Fused b) {
+    final byScore = b.score.compareTo(a.score);
+    if (byScore != 0) return byScore;
+    return a.record.id.compareTo(b.record.id);
   }
 }
 
