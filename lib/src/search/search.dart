@@ -4,3 +4,6 @@ export 'kb_text_search_result.dart';
 export 'memory_search.dart';
 export 'memory_aliases.dart';
 export 'memory_text_normalizer.dart';
+export 'memory_embedding_provider.dart';
+export 'memory_embedding_index.dart';
+export 'memory_hybrid_search.dart';
