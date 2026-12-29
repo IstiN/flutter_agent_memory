@@ -9,10 +9,10 @@ $InstallDir = if ($env:FAM_INSTALL_DIR) { $env:FAM_INSTALL_DIR } else { "$env:US
 $BinDir = "$InstallDir\bin"
 $DartSdkDir = "$InstallDir\dart-sdk"
 $RepoDir = "$InstallDir\repo"
-$BinaryPath = "$BinDir\agent_memory.exe"
+$BinaryPath = "$InstallDir\app\bundle\bin\agent_memory.exe"
 $WrapperPath = "$BinDir\agent_memory.bat"
 
-$DartVersion = if ($env:FAM_DART_VERSION) { $env:FAM_DART_VERSION } else { "3.12.2" }
+$DartVersion = if ($env:FAM_DART_VERSION) { $env:FAM_DART_VERSION } else { "3.14.4" }
 
 $Arch = switch ($env:PROCESSOR_ARCHITECTURE) {
     "ARM64" { "arm64" }
@@ -79,10 +79,11 @@ function Compile-Binary {
     & $DartCmd pub get
     Pop-Location
 
-    Write-Host "Compiling native binary..." -ForegroundColor Cyan
-    & $DartCmd compile exe "$RepoDir\bin\agent_memory.dart" -o $BinaryPath
+    Write-Host "Building CLI bundle..." -ForegroundColor Cyan
+    if (Test-Path "$InstallDir\app") { Remove-Item -Recurse -Force "$InstallDir\app" }
+    & $DartCmd build cli -t "$RepoDir\bin\agent_memory.dart" -o "$InstallDir\app"
 
-    Write-Host "Binary compiled: $BinaryPath" -ForegroundColor Green
+    Write-Host "Binary built: $BinaryPath" -ForegroundColor Green
 }
 
 function Create-Wrapper {

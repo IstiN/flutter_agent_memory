@@ -18,9 +18,9 @@ INSTALL_DIR="${FAM_INSTALL_DIR:-$HOME/.flutter_agent_memory}"
 INTERNAL_BIN_DIR="$INSTALL_DIR/bin"
 DART_SDK_DIR="$INSTALL_DIR/dart-sdk"
 REPO_DIR="$INSTALL_DIR/repo"
-BINARY_PATH="$INTERNAL_BIN_DIR/agent_memory-bin"
+BINARY_PATH="$INSTALL_DIR/app/bundle/bin/agent_memory"
 
-DART_VERSION="${FAM_DART_VERSION:-3.12.2}"
+DART_VERSION="${FAM_DART_VERSION:-3.14.4}"
 
 info() { echo -e "${GREEN}$1${NC}"; }
 warn() { echo -e "${YELLOW}$1${NC}"; }
@@ -124,11 +124,12 @@ compile_binary() {
   progress "Installing dependencies..."
   (cd "$REPO_DIR" && "$DART_CMD" pub get) || error "dart pub get failed"
 
-  progress "Compiling native binary..."
+  progress "Building CLI bundle..."
   mkdir -p "$INTERNAL_BIN_DIR"
-  "$DART_CMD" compile exe "$REPO_DIR/bin/agent_memory.dart" -o "$BINARY_PATH" || error "Compilation failed"
-  chmod +x "$BINARY_PATH"
-  info "Binary compiled: $BINARY_PATH"
+  rm -rf "$INSTALL_DIR/app"
+  "$DART_CMD" build cli -t "$REPO_DIR/bin/agent_memory.dart" -o "$INSTALL_DIR/app" || error "Build failed"
+  chmod +x "$BINARY_PATH" 2>/dev/null || true
+  info "Binary built: $BINARY_PATH"
 }
 
 create_wrapper() {
