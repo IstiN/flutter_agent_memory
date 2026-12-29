@@ -1,0 +1,11 @@
+.git
+.fah
+.github
+build
+_site
+site
+coverage
+test
+docs
+*.md
+!README.md

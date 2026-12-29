@@ -24,16 +24,16 @@ void main() {
   });
 
   Future<void> git(List<String> args) async {
-    final result = await Process.run('git', [
-      '-C',
-      repoDir.path,
-      ...args,
-    ], environment: const {
-      'GIT_AUTHOR_NAME': 'Test',
-      'GIT_AUTHOR_EMAIL': 'test@example.com',
-      'GIT_COMMITTER_NAME': 'Test',
-      'GIT_COMMITTER_EMAIL': 'test@example.com',
-    });
+    final result = await Process.run(
+      'git',
+      ['-C', repoDir.path, ...args],
+      environment: const {
+        'GIT_AUTHOR_NAME': 'Test',
+        'GIT_AUTHOR_EMAIL': 'test@example.com',
+        'GIT_COMMITTER_NAME': 'Test',
+        'GIT_COMMITTER_EMAIL': 'test@example.com',
+      },
+    );
     expect(result.exitCode, 0, reason: '$args → ${result.stderr}');
   }
 
@@ -83,10 +83,7 @@ Legacy fact.
       expect(stdout, contains('+ n_0001'));
       // The store actually received the note (non-empty store dir).
       final storeDir = Directory('${tmp.path}/store');
-      expect(
-        storeDir.listSync(recursive: true).whereType<File>(),
-        isNotEmpty,
-      );
+      expect(storeDir.listSync(recursive: true).whereType<File>(), isNotEmpty);
     },
     skip: gitAvailable ? false : 'git binary not available',
     timeout: const Timeout(Duration(minutes: 3)),
@@ -98,9 +95,7 @@ Legacy fact.
       await buildFixture();
       // A legacy tombstone so the JSON shows a skip tuple too.
       final fp = _stableFingerprint('Legacy fact.');
-      File(
-        '${repoDir.path}/memory/deleted/n_0002_${fp.substring(0, 8)}.md',
-      )
+      File('${repoDir.path}/memory/deleted/n_0002_${fp.substring(0, 8)}.md')
         ..parent.createSync(recursive: true)
         ..writeAsStringSync('''
 ---
@@ -122,8 +117,7 @@ Deleted legacy fact.
         '--json',
       ]);
       expect(result.exitCode, 0, reason: result.stderr);
-      final json =
-          jsonDecode(result.stdout as String) as Map<String, Object?>;
+      final json = jsonDecode(result.stdout as String) as Map<String, Object?>;
       expect((json['restored'] as List), hasLength(1));
       // commitsScanned counts commits touching the live paths; the
       // tombstone commit only touches memory/deleted and shows up as
@@ -137,7 +131,7 @@ Deleted legacy fact.
 
   test(
     'top-level help points at the memory subcommands (recover discoverable)',
-        () async {
+    () async {
       final result = await Process.run('dart', [
         'run',
         'bin/agent_memory.dart',
@@ -146,10 +140,7 @@ Deleted legacy fact.
       ]);
       final stdout = result.stdout as String;
       expect(stdout, contains('recover'));
-      expect(
-        stdout,
-        contains('Recover legacy memory notes from git history'),
-      );
+      expect(stdout, contains('Recover legacy memory notes from git history'));
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );

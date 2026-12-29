@@ -384,7 +384,24 @@ ArgParser _memoryDeleteCommandParser() => ArgParser()
     defaultsTo: 'kb',
     help: 'Knowledge-base directory',
   )
-  ..addOption('id', abbr: 'i', help: 'Record id', mandatory: true);
+  ..addOption(
+    'id',
+    abbr: 'i',
+    help: 'Record id (exactly one of --id or --text)',
+  )
+  ..addOption(
+    'text',
+    help: 'Delete records matching this text (exactly one of --id or --text)',
+  )
+  ..addOption(
+    'type',
+    help: 'Restrict --text deletion to: question, answer, note',
+  )
+  ..addFlag(
+    'no-graph',
+    negatable: false,
+    help: 'Skip the GRAPH.md rebuild after the delete',
+  );
 
 ArgParser _memoryRankCommandParser() => ArgParser()
   ..addOption(

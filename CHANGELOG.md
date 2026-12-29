@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.4.0
+
+- **Embeddings (issue #8 POC graduated):** opt-in semantic retrieval on top
+  of the unchanged lexical default.
+  - `MemoryEmbeddingProvider` contract (id/dimension/embedDocument/
+    embedQuery/close) — the host supplies the backend (local litertlm,
+    OpenAI-compatible endpoint, fake in tests).
+  - `MemoryEmbeddingIndex`: sqlite sidecar vector cache keyed by
+    (record id, provider id), invalidated by the content fingerprint;
+    cosine `nearest`.
+  - `MemoryHybridSearch`: RRF (k=60) fusion of the BM25 leg and the vector
+    leg; vector-only hits carry `MemoryMatchKind.semantic`.
+  - `MemoryOpenAiEmbeddingProvider`: OpenAI-compatible `POST /embeddings`.
+  - Benchmark (EmbeddingGemma 2 270m, live fa memories): 50 ms/note index,
+    ~40 ms/query, hybrid fixes word-mismatch queries; see issue #8.
+- **Memory HTTP service (issue #9):** memory files on a server, tools over
+  HTTP; works from CLI, AOT binaries, Flutter apps and the browser.
+  - `MemoryServer` (server-only entry `memory_server.dart`): REST
+    `GET /v1/health`, `POST /v1/remember|preview|list|search|find-duplicate|
+    merge|delete-by-text|reindex`, `GET|PATCH|DELETE /v1/record/{id}`;
+    bearer auth (fail-closed), CORS headers + `OPTIONS` preflight; hybrid
+    search when an embedding index is configured.
+  - `MemoryHttpClient` (web-safe entry `memory_client.dart`, `package:http`)
+    mirroring the store surface; `MemoryClientConfig.fromJson` — the complete
+    config contract (backend, server.url/tokenEnv/timeoutMs,
+    embeddings.mode/model/endpoint/apiKeyEnv, includeSensitive).
+  - CLI `bin/memory_server.dart`, `Dockerfile`, Cloud Run recipe and
+    `docs/memory/server.md`; release workflow now also builds the
+    `memory_server` binaries (Linux/macOS/Windows).
+- **Fixes (issue #5):**
+  - `memory delete` CLI parser now declares `--text`, `--type` and
+    `--no-graph` (handler-compatible) and `--id` is optional — exactly one
+    of `--id` / `--text` is validated by the handler.
+  - `purgeTombstones` (`memory gc`) is name-agnostic and sweeps
+    tombstone-content files with double-fingerprint names too.
+- `MemoryCapabilities`: `embeddings`, `server`, `httpClient` flags added;
+  version `0.4.0`.
+
 ## 0.3.2
 
 - **PR #3 (merged `fdab879`, author sigurdm):** prompt templates are now

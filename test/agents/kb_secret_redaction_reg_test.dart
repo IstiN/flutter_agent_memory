@@ -20,8 +20,7 @@ void main() {
       'ghp_' + 'ABCDEFGHJKLMNPQRSTUV' + 'WXYZ0123456789abcd';
   const fakeAnthropicKey =
       'sk-ant-' + 'api03-' + 'AAAAbbbbCCCCdddd' + 'EEEEffffGGGG';
-  const fakeSlackToken =
-      'xox' + 'b-' + '1234567890' + '-' + 'abcdefghijklmnop';
+  const fakeSlackToken = 'xox' + 'b-' + '1234567890' + '-' + 'abcdefghijklmnop';
   const fakeGoogleKey =
       'AI' + 'za' + 'SyA' + '111111111111' + 'A' + 'BBBBBBBBBBBBBBBBBBBB';
 

@@ -215,12 +215,18 @@ jobs:
           mkdir -p build
           output="build/agent_memory-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}${{ env.EXT }}"
           dart compile exe bin/agent_memory.dart -o "$output"
+          echo "Compiled $output"
+          server_out="build/memory_server-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}${{ env.EXT }}"
+          dart compile exe bin/memory_server.dart -o "$server_out"
+          echo "Compiled $server_out"
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v7
         with:
           name: agent_memory-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}
-          path: build/agent_memory-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}*
+          path: |
+            build/agent_memory-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}*
+            build/memory_server-${{ matrix.target_os }}-${{ env.TARGET_ARCH }}*
           if-no-files-found: error
 
   create-release:
@@ -250,6 +256,7 @@ jobs:
         run: |
           mkdir -p release-assets
           cp artifacts/agent_memory-* release-assets/ || true
+          cp artifacts/memory_server-* release-assets/ || true
           cp install release-assets/install
           cp scripts/install.sh release-assets/
           cp scripts/install.ps1 release-assets/
@@ -280,7 +287,7 @@ jobs:
 
           ## 📦 What's Included
 
-          - **Native binaries** for Linux, macOS, and Windows
+          - **Native binaries** for Linux, macOS, and Windows: \`agent_memory\` (CLI) and \`memory_server\` (HTTP memory service)
           - **Cross-platform install scripts** (bash, PowerShell, Windows batch)
           - **Development wrappers** for running from source
 

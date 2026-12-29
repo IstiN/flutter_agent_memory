@@ -12,8 +12,13 @@ class MemoryCapabilities {
   static const bool search = true; // store.search(...) / MemorySearch
   static const bool aliases = true; // MemoryAliases (local, no LLM)
 
+  // 0.4.0 embeddings + HTTP service surface.
+  static const bool embeddings = true; // MemoryEmbeddingProvider/Index/Hybrid
+  static const bool server = true; // MemoryServer (HTTP memory service)
+  static const bool httpClient = true; // MemoryHttpClient + MemoryClientConfig
+
   /// The PACKAGE version these capabilities describe (kept in lockstep
   /// with pubspec.yaml — a test enforces the match, so a release can
   /// never ship a stale capability version again).
-  static const String version = '0.3.2';
+  static const String version = '0.4.0';
 }

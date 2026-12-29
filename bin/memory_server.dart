@@ -62,7 +62,11 @@ Future<void> main(List<String> args) async {
     allowAnonymous: allowAnonymous,
     embeddings: embeddings,
   );
-  final port = int.tryParse(flags['port'] ?? '') ?? 8787;
+  // Cloud Run (and similar hosts) pass the port via $PORT.
+  final port =
+      int.tryParse(flags['port'] ?? '') ??
+      int.tryParse(Platform.environment['PORT'] ?? '') ??
+      8787;
   await server.start(port: port);
   stdout.writeln(
     'memory_server listening on http://${flags['host'] ?? '127.0.0.1'}:'

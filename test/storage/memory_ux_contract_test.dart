@@ -193,6 +193,9 @@ void main() {
     expect(MemoryCapabilities.findDuplicate, isTrue);
     expect(MemoryCapabilities.search, isTrue);
     expect(MemoryCapabilities.aliases, isTrue);
+    expect(MemoryCapabilities.embeddings, isTrue);
+    expect(MemoryCapabilities.server, isTrue);
+    expect(MemoryCapabilities.httpClient, isTrue);
   });
 
   test(

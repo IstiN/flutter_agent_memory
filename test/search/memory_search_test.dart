@@ -40,8 +40,15 @@ void main() {
     test('EN Porter-lite plurals/suffixes', () {
       expect(stemToken('cars'), 'car');
       expect(stemToken('car'), 'car');
-      expect(stemToken('deploying'), stemToken('deployed') == 'deploy' ? 'deploy' : stemToken('deploying'));
-      expect(tokenize('Tesla cars, deployment!'), ['tesla', 'cars', 'deployment']);
+      expect(
+        stemToken('deploying'),
+        stemToken('deployed') == 'deploy' ? 'deploy' : stemToken('deploying'),
+      );
+      expect(tokenize('Tesla cars, deployment!'), [
+        'tesla',
+        'cars',
+        'deployment',
+      ]);
     });
   });
 
@@ -118,10 +125,7 @@ void main() {
 
   group('AC4 — sensitive filter', () {
     test('includeSensitive:false hides marked records only', () async {
-      await store.rememberNote(
-        'Адрес: улица Тестовая 1.',
-        sensitive: true,
-      );
+      await store.rememberNote('Адрес: улица Тестовая 1.', sensitive: true);
       await store.rememberNote('Обычная заметка про адрес доставки.');
 
       final all = await store.search('адрес');

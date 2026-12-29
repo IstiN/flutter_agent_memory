@@ -120,13 +120,16 @@ deletedAt: $deletedAt
   List<String> purgeTombstones() {
     final removed = <String>[];
     for (final type in _entityDir.keys) {
-      for (final id in listEntityIds(type)) {
-        final file = _entityFile(type, id);
-        if (!file.existsSync()) continue;
-        if (isTombstoneContent(file.readAsStringSync())) {
-          file.deleteSync();
-          removed.add(id);
-        }
+      final dir = _entityDirectory(type);
+      if (!dir.existsSync()) continue;
+      // Name-agnostic sweep: a projected tombstone can carry a double
+      // fingerprint name (`<id>_<fp8>.md` where the id itself ends with a
+      // fingerprint) — listEntityIds' single-suffix regex would miss it.
+      for (final file in dir.listSync().whereType<File>()) {
+        if (!file.path.endsWith('.md')) continue;
+        if (!isTombstoneContent(file.readAsStringSync())) continue;
+        file.deleteSync();
+        removed.add(file.uri.pathSegments.last.replaceAll('.md', ''));
       }
     }
     return removed..sort();
