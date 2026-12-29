@@ -20,5 +20,17 @@ jobs:
 
       - run: dart pub get
 
+      - name: Check whether this version is already on pub.dev
+        id: check
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/^version: //;s/[[:space:]]*$//')
+          if curl -fsS "https://pub.dev/api/packages/flutter_agent_memory" | grep -q "\"version\":\"$VERSION\""; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "version $VERSION already published - skipping publish"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish to pub.dev
+        if: steps.check.outputs.exists != 'true'
         run: dart pub publish --force
