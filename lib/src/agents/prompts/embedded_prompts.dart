@@ -5,6 +5,10 @@
 /// them lets standalone AOT binaries (such as `dart compile exe` and
 /// `dart install`) load prompts without `Isolate.resolvePackageUri` or access
 /// to the package source tree on disk.
+///
+/// The XML files are the source of truth: edit both this file and the
+/// corresponding `*.xml`; byte-level sync is enforced by
+/// `test/agents/prompts/prompt_loader_test.dart`.
 const Map<String, String> embeddedPrompts = {
   'kb_aggregation.xml': r'''
 <prompt><![CDATA[Write a concise Markdown description for the ${entityType} "${entityId}".

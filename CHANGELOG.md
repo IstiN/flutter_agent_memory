@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.2
+
+- **PR #3 (merged `fdab879`, author sigurdm):** prompt templates are now
+  embedded in `embedded_prompts.dart`, so standalone AOT executables
+  (`dart compile exe`, `dart install`) and web builds load prompts without
+  `Isolate.resolvePackageUri` or the package source tree on disk.
+- **Review follow-ups:**
+  - VM test proving bundled prompts never hit `Isolate.resolvePackageUri`:
+    `loadPromptFile` takes an optional `resolveUri` seam (default
+    `Isolate.resolvePackageUri`) that must not be called for embedded prompts.
+  - Embedded↔disk sync test is newline-robust (normalizes CRLF and trailing
+    newline) while keeping byte-level equality, and reports which file drifted.
+  - Documented the dual source of truth: edit both `*.xml` and
+    `embedded_prompts.dart`; sync is enforced by
+    `test/agents/prompts/prompt_loader_test.dart`.
+
 ## 0.3.1
 
 - **Fix:** `MemoryCapabilities.version` is the package version now and

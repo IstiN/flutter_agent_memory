@@ -72,22 +72,26 @@ void main() {
           .where((f) => f.path.endsWith('.xml'))
           .toList();
 
+      // One trailing newline (or CRLF line endings) must not fail the
+      // byte-level sync check.
+      String normalize(String text) =>
+          text.replaceAll('\r\n', '\n').trimRight();
+
       final diskContents = {
         for (final file in diskFiles)
-          p.basename(file.path): file.readAsStringSync().replaceAll(
-            '\r\n',
-            '\n',
-          ),
+          p.basename(file.path): normalize(file.readAsStringSync()),
       };
 
       expect(embeddedPrompts.keys.toSet(), equals(diskContents.keys.toSet()));
       for (final entry in diskContents.entries) {
+        final embedded = embeddedPrompts[entry.key];
         expect(
-          embeddedPrompts[entry.key],
+          embedded == null ? null : normalize(embedded),
           equals(entry.value),
           reason:
               '${entry.key} in embedded_prompts.dart drifted from '
-              'lib/src/agents/prompts/${entry.key}',
+              'lib/src/agents/prompts/${entry.key}: update the XML source '
+              'of truth and mirror it in embedded_prompts.dart',
         );
       }
     });
@@ -114,6 +118,18 @@ void main() {
   });
 
   group('loadPromptFromPackageUri', () {
+    test(
+      'loadPromptFile returns the bundled prompt without calling resolveUri',
+      () async {
+        final content = await loadPromptFile(
+          'kb_analysis.xml',
+          resolveUri: (uri) =>
+              throw StateError('must not resolve bundled prompt'),
+        );
+        expect(content, equals(embeddedPrompts['kb_analysis.xml']));
+      },
+    );
+
     test('throws StateError for missing non-bundled prompt', () async {
       await expectLater(
         () => loadPromptFile('does_not_exist.xml'),

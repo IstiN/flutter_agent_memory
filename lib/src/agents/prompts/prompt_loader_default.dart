@@ -11,12 +11,18 @@ import 'embedded_prompts.dart';
 /// (e.g. `dart compile exe`, `dart install`) work without
 /// `Isolate.resolvePackageUri`. Falls back to resolving custom prompt files
 /// under `package:flutter_agent_memory/src/agents/prompts/` on disk.
-Future<String> loadPromptFile(String name) async {
+///
+/// [resolveUri] is a test seam for the `package:` URI lookup. It is never
+/// called for bundled prompts.
+Future<String> loadPromptFile(
+  String name, {
+  Future<Uri?> Function(Uri packageUri) resolveUri = Isolate.resolvePackageUri,
+}) async {
   final embedded = embeddedPrompts[name];
   if (embedded != null) {
     return embedded;
   }
-  return loadPromptFromPackageUri(name);
+  return loadPromptFromPackageUri(name, resolveUri: resolveUri);
 }
 
 /// Resolves a non-bundled prompt file via `package:` URI lookup.
