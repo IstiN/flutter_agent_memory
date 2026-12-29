@@ -152,7 +152,7 @@ SCRIPT_DIR="\$(cd "\$(dirname "\$SCRIPT_PATH")" && pwd)"
 # Install location is hard-coded at install time so the wrapper can live on PATH.
 INSTALL_DIR="$INSTALL_DIR"
 DART_SDK_DIR="\$INSTALL_DIR/dart-sdk"
-BINARY="\$INSTALL_DIR/bin/agent_memory-bin"
+BINARY="\$INSTALL_DIR/app/bundle/bin/agent_memory"
 
 if [ -x "\$DART_SDK_DIR/bin/dart" ]; then
   export PATH="\$DART_SDK_DIR/bin:\$PATH"
