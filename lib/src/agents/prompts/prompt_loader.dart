@@ -20,9 +20,10 @@ import 'prompt_loader_default.dart'
 /// The block is included only when the `extraInstructions` variable is present
 /// and non-empty.
 ///
-/// On non-VM platforms the default file-based loader is unavailable. Call
-/// [setLoader] at startup to inject a host-provided loader (for example,
-/// Flutter's `rootBundle.loadString`).
+/// Built-in prompts are bundled directly into the package so they work in
+/// standalone AOT executables and on the web. Call [setLoader] at startup to
+/// override prompts or load custom prompt files from a host-provided source
+/// (for example, Flutter's `rootBundle.loadString`).
 class PromptLoader {
   static final Map<String, String> _cache = {};
   static Future<String> Function(String name)? _loader;

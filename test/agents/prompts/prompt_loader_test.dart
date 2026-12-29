@@ -1,4 +1,9 @@
+import 'dart:io';
+
+import 'package:flutter_agent_memory/src/agents/prompts/embedded_prompts.dart';
 import 'package:flutter_agent_memory/src/agents/prompts/prompt_loader.dart';
+import 'package:flutter_agent_memory/src/agents/prompts/prompt_loader_default.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 void main() {
@@ -50,5 +55,106 @@ void main() {
 
     expect(prompt, isNot(contains('extra_instructions')));
     expect(prompt, isNot(contains('Be concise.')));
+  });
+
+  test('setLoader overrides bundled prompts', () async {
+    PromptLoader.setLoader((_) async => '<prompt>override</prompt>');
+    final prompt = await PromptLoader.load('kb_analysis.xml', {});
+    expect(prompt, contains('override'));
+  });
+
+  group('embeddedPrompts', () {
+    test('matches every XML file in lib/src/agents/prompts/', () {
+      final dir = Directory('lib/src/agents/prompts');
+      final diskFiles = dir
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.xml'))
+          .toList();
+
+      final diskContents = {
+        for (final file in diskFiles)
+          p.basename(file.path): file.readAsStringSync().replaceAll(
+            '\r\n',
+            '\n',
+          ),
+      };
+
+      expect(embeddedPrompts.keys.toSet(), equals(diskContents.keys.toSet()));
+      for (final entry in diskContents.entries) {
+        expect(
+          embeddedPrompts[entry.key],
+          equals(entry.value),
+          reason:
+              '${entry.key} in embedded_prompts.dart drifted from '
+              'lib/src/agents/prompts/${entry.key}',
+        );
+      }
+    });
+
+    test('all bundled prompts load and render cleanly', () async {
+      for (final name in embeddedPrompts.keys) {
+        final rendered = await PromptLoader.load(name, {
+          'inputText': 'sample',
+          'entityType': 'topic',
+          'entityId': 'dart',
+          'entityData': 'notes',
+          'existingSummary': 'summary',
+          'recordsText': 'records',
+          'answersText': 'answers',
+          'questionsText': 'questions',
+          'query': 'query',
+          'itemsText': 'items',
+          'maxTags': '5',
+          'existingTags': 'dart',
+        });
+        expect(rendered, isNotEmpty, reason: 'Rendered prompt $name was empty');
+      }
+    });
+  });
+
+  group('loadPromptFromPackageUri', () {
+    test('throws StateError for missing non-bundled prompt', () async {
+      await expectLater(
+        () => loadPromptFile('does_not_exist.xml'),
+        throwsStateError,
+      );
+    });
+
+    test('throws StateError when package URI cannot be resolved', () async {
+      await expectLater(
+        () => loadPromptFromPackageUri(
+          'custom.xml',
+          resolveUri: (_) async => null,
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('throws StateError when resolveUri throws UnsupportedError', () async {
+      await expectLater(
+        () => loadPromptFromPackageUri(
+          'custom.xml',
+          resolveUri: (_) => throw UnsupportedError('AOT'),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test(
+      'reads custom prompt file when package URI resolves to disk',
+      () async {
+        final tmp = Directory.systemTemp.createTempSync('fam_prompt_test_');
+        addTearDown(() => tmp.deleteSync(recursive: true));
+        final file = File(p.join(tmp.path, 'custom.xml'))
+          ..writeAsStringSync('<prompt>hello custom</prompt>');
+
+        final content = await loadPromptFromPackageUri(
+          'custom.xml',
+          resolveUri: (_) async => file.uri,
+        );
+        expect(content, '<prompt>hello custom</prompt>');
+      },
+    );
   });
 }
