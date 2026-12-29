@@ -42,8 +42,8 @@ jobs:
       - name: Install crap4dart
         run: dart pub global activate -sgit https://github.com/IstiN/crap4dart.git
 
-      - name: Quality gates
-        run: crap4dart check --all
+      - name: Quality gates (ratchet: baseline debt is recorded, new violations fail)
+        run: crap4dart check --all --baseline
 
       - name: CRAP analysis
         run: crap4dart analyze
