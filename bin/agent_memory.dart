@@ -4,6 +4,12 @@ import 'dart:io';
 import 'package:args/args.dart';
 import 'package:flutter_agent_memory/flutter_agent_memory.dart';
 
+const _agentSource = 'agent';
+const _optOutput = 'output';
+
+KBMemoryStore _openAgentStore(String outputPath, {LlmProvider? provider}) =>
+    KBMemoryStore.file(outputPath, provider: provider, source: _agentSource);
+
 Future<void> main(List<String> args) async {
   final parser = buildRootParser();
   final results = parser.parse(args);
@@ -230,32 +236,32 @@ Future<void> _memory(ArgResults args) async {
 }
 
 Future<void> _memoryRelate(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final fromId = args['from'] as String;
   final toId = args['to'] as String;
   final type = args['type'] as String;
   final weight = double.tryParse(args['weight'] as String) ?? 1.0;
 
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final store = _openAgentStore(outputPath);
   final record = await store.addRelation(fromId, toId, type, weight: weight);
   stdout.writeln('Added $type relation from $fromId to $toId');
   stdout.writeln('Updated ${record.entityType} ${record.id}');
 }
 
 Future<void> _memoryPromote(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final id = args['id'] as String;
   final level = int.tryParse(args['level'] as String);
   if (level == null) throw ArgumentError('Invalid level');
 
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final store = _openAgentStore(outputPath);
   final record = await store.promote(id, level);
   stdout.writeln('Promoted ${record.entityType} ${record.id} to level $level');
 }
 
 Future<void> _memoryGraph(ArgResults args) async {
-  final outputPath = args['output'] as String;
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final outputPath = args[_optOutput] as String;
+  final store = _openAgentStore(outputPath);
   await store.buildGraph();
   stdout.writeln('Regenerated $outputPath/GRAPH.md');
 }
@@ -264,12 +270,12 @@ Future<void> _memoryGraph(ArgResults args) async {
 /// over [MemoryHistoryRecovery]; prints the restored/skipped report
 /// (human-readable, or full JSON with --json for the AC9 audit).
 Future<void> _memoryRecover(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final parent = Directory(outputPath).parent.path;
   final repoPath =
       (args['repo'] as String?) ??
       (parent == '.' ? Directory.current.path : parent);
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final store = _openAgentStore(outputPath);
   final recovery = MemoryHistoryRecovery(store.storage, repoDir: repoPath);
   final report = await recovery.recover(dryRun: args['dry-run'] as bool);
   if (args['json'] as bool) {
@@ -290,8 +296,8 @@ Future<void> _memoryRecover(ArgResults args) async {
 }
 
 Future<void> _memoryGc(ArgResults args) async {
-  final outputPath = args['output'] as String;
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final outputPath = args[_optOutput] as String;
+  final store = _openAgentStore(outputPath);
   final purged = await store.purgeTombstones();
   if (purged.isEmpty) {
     stdout.writeln('Nothing to purge.');
@@ -304,13 +310,13 @@ Future<void> _memoryGc(ArgResults args) async {
 }
 
 Future<void> _memoryRevisit(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final staleDays = int.tryParse(args['stale-days'] as String) ?? 90;
   final rotTagsArg = args['rot-tags'] as String?;
   final rotTags = rotTagsArg != null && rotTagsArg.trim().isNotEmpty
       ? _splitList(rotTagsArg).map((t) => t.toLowerCase()).toSet()
       : MemoryRevisitPass.defaultRotTags;
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final store = _openAgentStore(outputPath);
   final pass = MemoryRevisitPass(store.storage);
   final report = await pass.run(
     criteria: MemoryRevisitCriteria(
@@ -332,8 +338,8 @@ Future<void> _memoryRevisit(ArgResults args) async {
 }
 
 Future<void> _memoryInitGit(ArgResults args) async {
-  final outputPath = args['output'] as String;
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final outputPath = args[_optOutput] as String;
+  final store = _openAgentStore(outputPath);
   final result = await MemoryRepoInit(store.storage).ensureGitSupport();
   if (result.alreadyConfigured) {
     stdout.writeln('$outputPath is already configured for git.');
@@ -347,16 +353,12 @@ Future<void> _memoryInitGit(ArgResults args) async {
 }
 
 Future<void> _memoryConsolidate(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final limit = int.tryParse(args['limit'] as String) ?? 100;
   final extraInstructions = args['instructions'] as String? ?? '';
 
   final provider = _createProvider(args, args['provider'] as String);
-  final store = KBMemoryStore.file(
-    outputPath,
-    provider: provider,
-    source: 'agent',
-  );
+  final store = _openAgentStore(outputPath, provider: provider);
   final result = await store.consolidate(
     extraInstructions: extraInstructions,
     limit: limit,
@@ -371,7 +373,7 @@ Future<void> _memoryConsolidate(ArgResults args) async {
 }
 
 Future<void> _memoryAdd(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final type = (args['type'] as String).toLowerCase();
   final text = args['text'] as String;
   final author = args['author'] as String;
@@ -380,11 +382,9 @@ Future<void> _memoryAdd(ArgResults args) async {
   final tags = _splitList(args['tags'] as String?);
   final importance = double.tryParse(args['importance'] as String) ?? 0.5;
 
-  final provider = _createOptionalProvider(args);
-  final store = KBMemoryStore.file(
+  final store = _openAgentStore(
     outputPath,
-    provider: provider,
-    source: 'agent',
+    provider: _createOptionalProvider(args),
   );
 
   late final MemoryRecord record;
@@ -429,17 +429,13 @@ Future<void> _memoryAdd(ArgResults args) async {
 }
 
 Future<void> _memoryAsk(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final query = args['query'] as String;
   final asJson = args['json'] as bool;
   final asOf = _parseAsOf(args['as-of'] as String?);
 
   final provider = _createProvider(args, args['provider'] as String);
-  final store = KBMemoryStore.file(
-    outputPath,
-    provider: provider,
-    source: 'agent',
-  );
+  final store = _openAgentStore(outputPath, provider: provider);
   final engine = KBSearchEngine.file(outputPath, provider: provider);
 
   var result = await engine.searchByText(query, matchAll: false);
@@ -471,7 +467,7 @@ Future<void> _memoryAsk(ArgResults args) async {
 }
 
 Future<void> _memoryList(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final type = args['type'] as String?;
   final tags = _splitList(args['tags'] as String?);
   final sort = args['sort'] as String;
@@ -482,7 +478,7 @@ Future<void> _memoryList(ArgResults args) async {
   final asOf = _parseAsOf(args['as-of'] as String?);
   final memoryType = args['memory-type'] as String?;
 
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final store = _openAgentStore(outputPath);
   var records = await store.list(
     type: type,
     tags: tags.isNotEmpty ? tags : null,
@@ -513,7 +509,7 @@ bool _recordKnownAt(KBSearchResult result, DateTime asOf) {
 }
 
 Future<void> _memoryDelete(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final id = args['id'] as String?;
   final text = args['text'] as String?;
   final type = args['type'] as String?;
@@ -523,7 +519,7 @@ Future<void> _memoryDelete(ArgResults args) async {
     throw ArgumentError('Provide exactly one of --id or --text');
   }
 
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final store = _openAgentStore(outputPath);
   if (id != null && id.isNotEmpty) {
     final deleted = await store.deleteRecord(id, rebuildGraph: rebuildGraph);
     if (deleted) {
@@ -550,19 +546,19 @@ Future<void> _memoryDelete(ArgResults args) async {
 }
 
 Future<void> _memoryRank(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final limit = int.tryParse(args['limit'] as String) ?? 10;
   final sort = args['sort'] as String;
   final asJson = args['json'] as bool;
 
-  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final store = _openAgentStore(outputPath);
   final records = await store.list(sortBy: sort, limit: limit);
 
   _printMemoryRecords(records, asJson, header: 'Top');
 }
 
 Future<void> _memoryUpdate(ArgResults args) async {
-  final outputPath = args['output'] as String;
+  final outputPath = args[_optOutput] as String;
   final id = args['id'] as String;
   final text = args['text'] as String?;
   final tags = _splitList(args['tags'] as String?);
@@ -574,11 +570,9 @@ Future<void> _memoryUpdate(ArgResults args) async {
   final validUntil = args['valid-until'] as String?;
   final level = int.tryParse(args['level'] as String? ?? '');
 
-  final provider = _createOptionalProvider(args);
-  final store = KBMemoryStore.file(
+  final store = _openAgentStore(
     outputPath,
-    provider: provider,
-    source: 'agent',
+    provider: _createOptionalProvider(args),
   );
   final record = await store.updateRecord(
     id,

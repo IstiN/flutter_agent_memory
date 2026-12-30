@@ -23,6 +23,18 @@ class CliCommand {
   bool get hasDescription => description.trim().isNotEmpty;
 }
 
+const _optOutput = 'output';
+const _defaultOutputDir = 'kb';
+const _kbDirHelp = 'Knowledge-base directory';
+
+ArgParser _kbParser() => ArgParser()
+  ..addOption(
+    _optOutput,
+    abbr: 'o',
+    defaultsTo: _defaultOutputDir,
+    help: _kbDirHelp,
+  );
+
 /// Top-level commands exposed by the `agent_memory` CLI.
 final List<CliCommand> agentMemoryCommands = [
   CliCommand(
@@ -281,13 +293,7 @@ ArgParser _statsCommandParser() => ArgParser()
   ..addOption('output', abbr: 'o', defaultsTo: 'kb', help: 'Output directory')
   ..addFlag('verbose', abbr: 'v', help: 'Verbose output');
 
-ArgParser _searchTagsCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _searchTagsCommandParser() => _kbParser()
   ..addOption(
     'tags',
     abbr: 't',
@@ -301,13 +307,7 @@ ArgParser _searchTagsCommandParser() => ArgParser()
   )
   ..addFlag('json', help: 'Output results as JSON');
 
-ArgParser _searchCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _searchCommandParser() => _kbParser()
   ..addOption(
     'query',
     abbr: 'q',
@@ -334,13 +334,7 @@ ArgParser _searchCommandParser() => ArgParser()
 
 ArgParser _memoryCommandParser() => ArgParser();
 
-ArgParser _memoryAskCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryAskCommandParser() => _kbParser()
   ..addOption(
     'query',
     abbr: 'q',
@@ -361,13 +355,7 @@ ArgParser _memoryAskCommandParser() => ArgParser()
   ..addOption('model', help: 'Model name')
   ..addFlag('json', help: 'Output as JSON');
 
-ArgParser _memoryListCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryListCommandParser() => _kbParser()
   ..addOption('type', help: 'Filter by type: question, answer, note')
   ..addOption('tags', help: 'Comma-separated tags')
   ..addOption(
@@ -383,13 +371,7 @@ ArgParser _memoryListCommandParser() => ArgParser()
   ..addOption('memory-type', help: 'Filter notes by memory type')
   ..addFlag('json', help: 'Output as JSON');
 
-ArgParser _memoryDeleteCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryDeleteCommandParser() => _kbParser()
   ..addOption(
     'id',
     abbr: 'i',
@@ -409,13 +391,7 @@ ArgParser _memoryDeleteCommandParser() => ArgParser()
     help: 'Skip the GRAPH.md rebuild after the delete',
   );
 
-ArgParser _memoryRankCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryRankCommandParser() => _kbParser()
   ..addOption('limit', defaultsTo: '10', help: 'Number of top records')
   ..addOption(
     'sort',
@@ -424,13 +400,7 @@ ArgParser _memoryRankCommandParser() => ArgParser()
   )
   ..addFlag('json', help: 'Output as JSON');
 
-ArgParser _memoryUpdateCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryUpdateCommandParser() => _kbParser()
   ..addOption('id', abbr: 'i', help: 'Record id', mandatory: true)
   ..addOption('text', abbr: 'x', help: 'New text/content')
   ..addOption('tags', help: 'Comma-separated tags')
@@ -452,13 +422,7 @@ ArgParser _memoryUpdateCommandParser() => ArgParser()
   ..addOption('base-url', help: 'Base URL')
   ..addOption('model', help: 'Model name');
 
-ArgParser _memoryAddCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryAddCommandParser() => _kbParser()
   ..addOption(
     'type',
     abbr: 't',
@@ -492,25 +456,13 @@ ArgParser _memoryAddCommandParser() => ArgParser()
   ..addOption('base-url', help: 'Base URL')
   ..addOption('model', help: 'Model name');
 
-ArgParser _memoryRelateCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryRelateCommandParser() => _kbParser()
   ..addOption('from', abbr: 'f', help: 'Source record id', mandatory: true)
   ..addOption('to', abbr: 't', help: 'Target record id', mandatory: true)
   ..addOption('type', abbr: 'y', help: 'Relation type', mandatory: true)
   ..addOption('weight', defaultsTo: '1.0', help: 'Edge weight 0.0-1.0');
 
-ArgParser _memoryPromoteCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryPromoteCommandParser() => _kbParser()
   ..addOption('id', abbr: 'i', help: 'Record id', mandatory: true)
   ..addOption(
     'level',
@@ -519,29 +471,11 @@ ArgParser _memoryPromoteCommandParser() => ArgParser()
     mandatory: true,
   );
 
-ArgParser _memoryGraphCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  );
+ArgParser _memoryGraphCommandParser() => _kbParser();
 
-ArgParser _memoryInitGitCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  );
+ArgParser _memoryInitGitCommandParser() => _kbParser();
 
-ArgParser _memoryRecoverCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryRecoverCommandParser() => _kbParser()
   ..addOption(
     'repo',
     help: 'Git repository to scan (defaults to the store parent directory)',
@@ -549,21 +483,9 @@ ArgParser _memoryRecoverCommandParser() => ArgParser()
   ..addFlag('dry-run', defaultsTo: false, help: 'Report without writing')
   ..addFlag('json', defaultsTo: false, help: 'JSON report');
 
-ArgParser _memoryGcCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  );
+ArgParser _memoryGcCommandParser() => _kbParser();
 
-ArgParser _memoryRevisitCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryRevisitCommandParser() => _kbParser()
   ..addOption(
     'stale-days',
     defaultsTo: '90',
@@ -586,13 +508,7 @@ ArgParser _memoryRevisitCommandParser() => ArgParser()
   )
   ..addFlag('json', defaultsTo: false, help: 'Print report as JSON');
 
-ArgParser _memoryConsolidateCommandParser() => ArgParser()
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'kb',
-    help: 'Knowledge-base directory',
-  )
+ArgParser _memoryConsolidateCommandParser() => _kbParser()
   ..addOption('limit', defaultsTo: '100', help: 'Max records to consolidate')
   ..addOption(
     'provider',
