@@ -35,6 +35,35 @@ ArgParser _kbParser() => ArgParser()
     help: _kbDirHelp,
   );
 
+extension _LlmAndNoteParserExt on ArgParser {
+  ArgParser addLlmOptions({
+    String apiKeyHelp = 'API key',
+    String baseUrlHelp = 'Base URL',
+    String modelHelp = 'Model name',
+  }) => this
+    ..addOption(
+      'provider',
+      defaultsTo: 'openai',
+      help: 'LLM provider: openai, openrouter or ollama',
+    )
+    ..addOption('api-key', help: apiKeyHelp)
+    ..addOption('base-url', help: baseUrlHelp)
+    ..addOption('model', help: modelHelp);
+
+  ArgParser addNoteMetaOptions() => this
+    ..addOption(
+      'memory-type',
+      help:
+          'For notes: fact, event, observation, belief, decision, rule, experience',
+    )
+    ..addOption('valid-from', help: 'ISO date from which the note is valid')
+    ..addOption('valid-until', help: 'ISO date until which the note is valid')
+    ..addOption(
+      'level',
+      help: 'Memory level: 1 raw, 2 consolidated, 3 concept',
+    );
+}
+
 /// Top-level commands exposed by the `agent_memory` CLI.
 final List<CliCommand> agentMemoryCommands = [
   CliCommand(
@@ -242,25 +271,21 @@ ArgParser _processCommandParser() => ArgParser()
     help: 'Input file path (use - for stdin)',
     mandatory: true,
   )
-  ..addOption('output', abbr: 'o', defaultsTo: 'kb', help: 'Output directory')
+  ..addOption(
+    _optOutput,
+    abbr: 'o',
+    defaultsTo: _defaultOutputDir,
+    help: _kbDirHelp,
+  )
   ..addOption(
     'source',
     abbr: 's',
     help: 'Source name (defaults to input file name)',
   )
-  ..addOption(
-    'provider',
-    defaultsTo: 'openai',
-    help: 'LLM provider: openai, openrouter or ollama',
-  )
-  ..addOption(
-    'api-key',
-    help: 'API key (defaults to OPENAI_API_KEY / OPENROUTER_API_KEY env)',
-  )
-  ..addOption('base-url', help: 'Base URL for the chat completions endpoint')
-  ..addOption(
-    'model',
-    help: 'Model name (defaults to OPENAI_MODEL / OPENROUTER_MODEL env)',
+  ..addLlmOptions(
+    apiKeyHelp: 'API key (defaults to OPENAI_API_KEY / OPENROUTER_API_KEY env)',
+    baseUrlHelp: 'Base URL for the chat completions endpoint',
+    modelHelp: 'Model name (defaults to OPENAI_MODEL / OPENROUTER_MODEL env)',
   )
   ..addOption('max-tokens', help: 'Max output tokens')
   ..addOption('temperature', help: 'Sampling temperature')
@@ -284,15 +309,12 @@ ArgParser _processCommandParser() => ArgParser()
     help: 'Extra instructions for the Q&A mapping agent',
   );
 
-ArgParser _regenerateCommandParser() => ArgParser()
-  ..addOption('output', abbr: 'o', defaultsTo: 'kb', help: 'Output directory')
+ArgParser _regenerateCommandParser() => _kbParser()
   ..addOption('source', abbr: 's', defaultsTo: 'default', help: 'Source name')
   ..addFlag('verbose', abbr: 'v', help: 'Verbose output');
 
-ArgParser _statsCommandParser() => ArgParser()
-  ..addOption('output', abbr: 'o', defaultsTo: 'kb', help: 'Output directory')
-  ..addFlag('verbose', abbr: 'v', help: 'Verbose output');
-
+ArgParser _statsCommandParser() =>
+    _kbParser()..addFlag('verbose', abbr: 'v', help: 'Verbose output');
 ArgParser _searchTagsCommandParser() => _kbParser()
   ..addOption(
     'tags',
@@ -314,14 +336,7 @@ ArgParser _searchCommandParser() => _kbParser()
     help: 'Natural-language search query',
     mandatory: true,
   )
-  ..addOption(
-    'provider',
-    defaultsTo: 'openai',
-    help: 'LLM provider: openai, openrouter or ollama',
-  )
-  ..addOption('api-key', help: 'API key')
-  ..addOption('base-url', help: 'Base URL for the chat completions endpoint')
-  ..addOption('model', help: 'Model name')
+  ..addLlmOptions(baseUrlHelp: 'Base URL for the chat completions endpoint')
   ..addOption('max-tokens', help: 'Max output tokens')
   ..addOption('temperature', help: 'Sampling temperature')
   ..addFlag('match-all', help: 'Require all generated tags to match')
@@ -345,14 +360,7 @@ ArgParser _memoryAskCommandParser() => _kbParser()
     'as-of',
     help: 'Only records known at this ISO date/time (e.g., 2025-03-15)',
   )
-  ..addOption(
-    'provider',
-    defaultsTo: 'openai',
-    help: 'LLM provider: openai, openrouter or ollama',
-  )
-  ..addOption('api-key', help: 'API key')
-  ..addOption('base-url', help: 'Base URL')
-  ..addOption('model', help: 'Model name')
+  ..addLlmOptions()
   ..addFlag('json', help: 'Output as JSON');
 
 ArgParser _memoryListCommandParser() => _kbParser()
@@ -405,22 +413,8 @@ ArgParser _memoryUpdateCommandParser() => _kbParser()
   ..addOption('text', abbr: 'x', help: 'New text/content')
   ..addOption('tags', help: 'Comma-separated tags')
   ..addOption('importance', help: 'New importance score 0.0-1.0')
-  ..addOption(
-    'memory-type',
-    help:
-        'For notes: fact, event, observation, belief, decision, rule, experience',
-  )
-  ..addOption('valid-from', help: 'ISO date from which the note is valid')
-  ..addOption('valid-until', help: 'ISO date until which the note is valid')
-  ..addOption('level', help: 'Memory level: 1 raw, 2 consolidated, 3 concept')
-  ..addOption(
-    'provider',
-    defaultsTo: 'openai',
-    help: 'LLM provider: openai, openrouter or ollama',
-  )
-  ..addOption('api-key', help: 'API key')
-  ..addOption('base-url', help: 'Base URL')
-  ..addOption('model', help: 'Model name');
+  ..addNoteMetaOptions()
+  ..addLlmOptions();
 
 ArgParser _memoryAddCommandParser() => _kbParser()
   ..addOption(
@@ -439,22 +433,8 @@ ArgParser _memoryAddCommandParser() => _kbParser()
     help: 'For answers: id of the question being answered',
   )
   ..addOption('importance', defaultsTo: '0.5', help: 'Importance score 0.0-1.0')
-  ..addOption(
-    'memory-type',
-    help:
-        'For notes: fact, event, observation, belief, decision, rule, experience',
-  )
-  ..addOption('valid-from', help: 'ISO date from which the note is valid')
-  ..addOption('valid-until', help: 'ISO date until which the note is valid')
-  ..addOption('level', help: 'Memory level: 1 raw, 2 consolidated, 3 concept')
-  ..addOption(
-    'provider',
-    defaultsTo: 'openai',
-    help: 'LLM provider: openai, openrouter or ollama',
-  )
-  ..addOption('api-key', help: 'API key')
-  ..addOption('base-url', help: 'Base URL')
-  ..addOption('model', help: 'Model name');
+  ..addNoteMetaOptions()
+  ..addLlmOptions();
 
 ArgParser _memoryRelateCommandParser() => _kbParser()
   ..addOption('from', abbr: 'f', help: 'Source record id', mandatory: true)
@@ -510,14 +490,7 @@ ArgParser _memoryRevisitCommandParser() => _kbParser()
 
 ArgParser _memoryConsolidateCommandParser() => _kbParser()
   ..addOption('limit', defaultsTo: '100', help: 'Max records to consolidate')
-  ..addOption(
-    'provider',
-    defaultsTo: 'openai',
-    help: 'LLM provider: openai, openrouter or ollama',
-  )
-  ..addOption('api-key', help: 'API key')
-  ..addOption('base-url', help: 'Base URL')
-  ..addOption('model', help: 'Model name')
+  ..addLlmOptions()
   ..addOption(
     'instructions',
     help: 'Extra instructions for the consolidation agent',
