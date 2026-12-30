@@ -224,6 +224,8 @@ Future<void> _memory(ArgResults args) async {
       await _memoryGc(sub);
     case 'recover':
       await _memoryRecover(sub);
+    case 'revisit':
+      await _memoryRevisit(sub);
   }
 }
 
@@ -298,6 +300,34 @@ Future<void> _memoryGc(ArgResults args) async {
   stdout.writeln('Purged ${purged.length} tombstone file(s):');
   for (final id in purged) {
     stdout.writeln('  - $id');
+  }
+}
+
+Future<void> _memoryRevisit(ArgResults args) async {
+  final outputPath = args['output'] as String;
+  final staleDays = int.tryParse(args['stale-days'] as String) ?? 90;
+  final rotTagsArg = args['rot-tags'] as String?;
+  final rotTags = rotTagsArg != null && rotTagsArg.trim().isNotEmpty
+      ? _splitList(rotTagsArg).map((t) => t.toLowerCase()).toSet()
+      : MemoryRevisitPass.defaultRotTags;
+  final store = KBMemoryStore.file(outputPath, source: 'agent');
+  final pass = MemoryRevisitPass(store.storage);
+  final report = await pass.run(
+    criteria: MemoryRevisitCriteria(
+      now: DateTime.now().toUtc(),
+      staleAge: Duration(days: staleDays),
+      rotTags: rotTags,
+      mergeDuplicates: args['merge-duplicates'] as bool,
+    ),
+    apply: args['apply'] as bool,
+  );
+  if (args['json'] as bool) {
+    stdout.writeln(jsonEncode(report.toJson()));
+  } else {
+    stdout.writeln(report.summary());
+    for (final d in report.decisions) {
+      stdout.writeln('  $d');
+    }
   }
 }
 

@@ -141,6 +141,12 @@ final List<CliCommand> agentMemoryCommands = [
             'Physically purge tombstoned entity files (run during maintenance only, when no concurrent agent writes memory).',
         buildParser: _memoryGcCommandParser,
       ),
+      CliCommand(
+        name: 'revisit',
+        description:
+            'Audit memory records for expired validUntil, exact duplicates, and aged rot-tagged notes (apply tombstones with --apply).',
+        buildParser: _memoryRevisitCommandParser,
+      ),
     ],
   ),
 ];
@@ -550,6 +556,35 @@ ArgParser _memoryGcCommandParser() => ArgParser()
     defaultsTo: 'kb',
     help: 'Knowledge-base directory',
   );
+
+ArgParser _memoryRevisitCommandParser() => ArgParser()
+  ..addOption(
+    'output',
+    abbr: 'o',
+    defaultsTo: 'kb',
+    help: 'Knowledge-base directory',
+  )
+  ..addOption(
+    'stale-days',
+    defaultsTo: '90',
+    help: 'Age in days past which rot-tagged records become removal candidates',
+  )
+  ..addOption(
+    'rot-tags',
+    help:
+        'Comma-separated rot tags (defaults to solved-problem,obsolete,superseded,temporary,workaround)',
+  )
+  ..addFlag(
+    'merge-duplicates',
+    defaultsTo: true,
+    help: 'Remove exact duplicate records (keeps oldest)',
+  )
+  ..addFlag(
+    'apply',
+    defaultsTo: false,
+    help: 'Tombstone removal candidates (default is report-only)',
+  )
+  ..addFlag('json', defaultsTo: false, help: 'Print report as JSON');
 
 ArgParser _memoryConsolidateCommandParser() => ArgParser()
   ..addOption(
