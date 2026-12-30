@@ -26,6 +26,8 @@ class CliCommand {
 const _optOutput = 'output';
 const _defaultOutputDir = 'kb';
 const _kbDirHelp = 'Knowledge-base directory';
+const _flagJson = 'json';
+const _helpJson = 'Output as JSON';
 
 ArgParser _kbParser() => ArgParser()
   ..addOption(
@@ -327,7 +329,7 @@ ArgParser _searchTagsCommandParser() => _kbParser()
     'type',
     help: 'Comma-separated entity types: question,answer,note',
   )
-  ..addFlag('json', help: 'Output results as JSON');
+  ..addFlag(_flagJson, help: 'Output results as JSON');
 
 ArgParser _searchCommandParser() => _kbParser()
   ..addOption(
@@ -344,7 +346,7 @@ ArgParser _searchCommandParser() => _kbParser()
     'type',
     help: 'Comma-separated entity types: question,answer,note',
   )
-  ..addFlag('json', help: 'Output results as JSON')
+  ..addFlag(_flagJson, help: 'Output results as JSON')
   ..addFlag('show-tags', help: 'Print generated tags before results');
 
 ArgParser _memoryCommandParser() => ArgParser();
@@ -361,7 +363,7 @@ ArgParser _memoryAskCommandParser() => _kbParser()
     help: 'Only records known at this ISO date/time (e.g., 2025-03-15)',
   )
   ..addLlmOptions()
-  ..addFlag('json', help: 'Output as JSON');
+  ..addFlag(_flagJson, help: _helpJson);
 
 ArgParser _memoryListCommandParser() => _kbParser()
   ..addOption('type', help: 'Filter by type: question, answer, note')
@@ -377,7 +379,7 @@ ArgParser _memoryListCommandParser() => _kbParser()
     help: 'Only records known at this ISO date/time (e.g., 2025-03-15)',
   )
   ..addOption('memory-type', help: 'Filter notes by memory type')
-  ..addFlag('json', help: 'Output as JSON');
+  ..addFlag(_flagJson, help: _helpJson);
 
 ArgParser _memoryDeleteCommandParser() => _kbParser()
   ..addOption(
@@ -406,7 +408,7 @@ ArgParser _memoryRankCommandParser() => _kbParser()
     defaultsTo: 'accessCount',
     help: 'Sort by: accessCount, importance, lastAccessed',
   )
-  ..addFlag('json', help: 'Output as JSON');
+  ..addFlag(_flagJson, help: _helpJson);
 
 ArgParser _memoryUpdateCommandParser() => _kbParser()
   ..addOption('id', abbr: 'i', help: 'Record id', mandatory: true)
@@ -461,7 +463,7 @@ ArgParser _memoryRecoverCommandParser() => _kbParser()
     help: 'Git repository to scan (defaults to the store parent directory)',
   )
   ..addFlag('dry-run', defaultsTo: false, help: 'Report without writing')
-  ..addFlag('json', defaultsTo: false, help: 'JSON report');
+  ..addFlag(_flagJson, defaultsTo: false, help: 'JSON report');
 
 ArgParser _memoryGcCommandParser() => _kbParser();
 
@@ -486,7 +488,7 @@ ArgParser _memoryRevisitCommandParser() => _kbParser()
     defaultsTo: false,
     help: 'Tombstone removal candidates (default is report-only)',
   )
-  ..addFlag('json', defaultsTo: false, help: 'Print report as JSON');
+  ..addFlag(_flagJson, defaultsTo: false, help: 'Print report as JSON');
 
 ArgParser _memoryConsolidateCommandParser() => _kbParser()
   ..addOption('limit', defaultsTo: '100', help: 'Max records to consolidate')
