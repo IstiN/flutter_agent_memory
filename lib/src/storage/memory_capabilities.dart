@@ -20,5 +20,5 @@ class MemoryCapabilities {
   /// The PACKAGE version these capabilities describe (kept in lockstep
   /// with pubspec.yaml — a test enforces the match, so a release can
   /// never ship a stale capability version again).
-  static const String version = '0.4.0';
+  static const String version = '0.4.1';
 }

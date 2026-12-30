@@ -81,6 +81,7 @@ jobs:
         run: |
           NEW_VERSION="${{ steps.new_version.outputs.version }}"
           sed -i "s/^version: .*/version: $NEW_VERSION/" pubspec.yaml
+          sed -i "s/static const String version = '.*';/static const String version = '$NEW_VERSION';/" lib/src/storage/memory_capabilities.dart
           cat pubspec.yaml | grep '^version:'
 
       - name: Commit version change (manual only)
@@ -88,7 +89,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           NEW_VERSION="${{ steps.new_version.outputs.version }}"
-          git add pubspec.yaml
+          git add pubspec.yaml lib/src/storage/memory_capabilities.dart
           git commit -m "version increased to $NEW_VERSION"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
